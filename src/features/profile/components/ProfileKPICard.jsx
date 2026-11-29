@@ -1,35 +1,38 @@
-function ProfileKPICard(props) {
+function ProfileKPICard({
+  title,
+  icon: Icon,
+  value,
+  description,
+  footer,
+  footerIcon: FooterIcon,
+  footerRight,
+}) {
   return (
-    <div className="min-h-55 p-5 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+    <div className="p-5 bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between gap-4">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h4 className="text-[16px] font-semibold text-subText">
-          {props.title}
-        </h4>
+      <div className="flex justify-between items-center gap-3">
+        <h2 className="text-sm font-semibold text-subText">{title}</h2>
 
-        <div className="bg-[#EDEEF1] rounded-xl p-3">
-          <props.icon color="#0B1F3A" size={23} />
+        <div className="bg-neutral rounded-xl p-2.5 shrink-0">
+          <Icon className="text-primary" size={20} />
         </div>
       </div>
 
       {/* Main Value */}
-      <div className="my-3">
-        <h1 className="text-4xl font-bold text-[#0B1F3A]">{props.value}</h1>
-
-        <span className="text-subText text-sm font-semibold">
-          {props.description}
-        </span>
+      <div>
+        <p className="text-3xl font-bold text-primary">{value}</p>
+        <span className="text-subText text-xs font-medium">{description}</span>
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between">
-        <span className="text-[#7D5700] text-sm font-bold">{props.footer}</span>
+      <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+        <span className="text-secondary text-xs font-bold">{footer}</span>
 
-        {props.footerIcon ? (
-          <props.footerIcon color="#7D5700" size={18} fill="#7D5700" />
+        {FooterIcon ? (
+          <FooterIcon className="text-secondary" size={16} />
         ) : (
-          <span className="text-sm text-[#7D5700] font-semibold">
-            {props.footerRight}
+          <span className="text-xs text-secondary font-semibold">
+            {footerRight}
           </span>
         )}
       </div>

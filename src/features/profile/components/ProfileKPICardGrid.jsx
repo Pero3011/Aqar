@@ -1,3 +1,4 @@
+import { FadeInItem, StaggerContainer } from "../../../components/shared/PageMotion";
 import { BadgeCheck, Calendar, Circle, Heart, SquarePen, Star, TrendingUp } from "lucide-react";
 import ProfileKPICard from "./ProfileKPICard";
 
@@ -37,11 +38,14 @@ const cards = [
 ];
 
 function ProfileKPICardGrid() {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-        {cards.map((card,index) => (
+  return (
+    <StaggerContainer
+      stagger={0.07}
+      className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6"
+    >
+      {cards.map((card) => (
+        <FadeInItem key={card.title} y={14} duration={0.4}>
           <ProfileKPICard
-            key={index}
             title={card.title}
             icon={card.icon}
             value={card.value}
@@ -50,9 +54,10 @@ function ProfileKPICardGrid() {
             footerIcon={card.footerIcon}
             footerRight={card.footerRight}
           />
-        ))}
-      </div>
-    );
+        </FadeInItem>
+      ))}
+    </StaggerContainer>
+  );
 }
 
 export default ProfileKPICardGrid;
