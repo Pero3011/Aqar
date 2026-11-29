@@ -23,7 +23,6 @@ const ActiveNavStyles = "font-semibold text-primary";
 function Navbar() {
   const [isTarget, setIsTarget] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  console.log(isTarget);
   return (
     <nav className="flex items-center justify-between px-8 h-20 border-b border-[#C4C6CE]">
       {/* Left Hand Side */}
