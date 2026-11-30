@@ -2,19 +2,24 @@
 import { Bell, User, ChevronDown, ChevronUp, Menu } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 
 const NavLinks = [
   {
     title: "Home",
+    route: "/",
   },
   {
     title: "Properties",
+    route: "/properties",
   },
   {
     title: "Favourites",
+    route: "/MyFavourites",
   },
   {
     title: "My Appointments",
+    route: "/myAppointments",
   },
 ];
 
@@ -28,7 +33,7 @@ function Navbar() {
       {/* Left Hand Side */}
       <section className="flex items-center gap-2 md:gap-10">
         {/* Bar Icon for Mobile View */}
-        <div className="md:hidden block" onClick={() => setIsOpen(true)}>
+        <div className="lg:hidden block" onClick={() => setIsOpen(true)}>
           <Menu size={20} />
         </div>
 
@@ -36,10 +41,11 @@ function Navbar() {
         <img src="/Aqar-logo.png" alt="Aqar-logo-image" className="w-25" />
 
         {/* Nav Links */}
-        <ul className="items-center gap-6 hidden md:flex ">
+        <ul className="items-center gap-6 hidden lg:flex ">
           {NavLinks.map((link, index) => (
             <li key={index} className="">
-              <a
+              <Link
+                to={link.route}
                 onClick={() => setIsTarget(index)}
                 className={`group   cursor-pointer ${isTarget === index ? ActiveNavStyles : "text-subText hover:font-semibold hover:text-primary"}`}
               >
@@ -47,7 +53,7 @@ function Navbar() {
                 <span
                   className={`block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-secondary ${isTarget === index ? "max-w-full" : ""}`}
                 ></span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
@@ -77,7 +83,7 @@ function Navbar() {
                   duration: 0.3,
                   ease: "easeInOut",
                 }}
-                className="fixed left-0 top-0 bottom-0 z-50 w-60 bg-neutral"
+                className="fixed left-0 top-0 bottom-0 z-50 w-80 bg-neutral"
               >
                 {/* Logo */}
                 <img
@@ -89,7 +95,8 @@ function Navbar() {
                 <ul className="flex flex-col gap-6 w-60 p-5">
                   {NavLinks.map((link, index) => (
                     <li key={index}>
-                      <a
+                      <Link
+                        to={link.route}
                         onClick={() => {
                           setIsTarget(index);
                           setIsOpen(false);
@@ -107,7 +114,7 @@ function Navbar() {
                             isTarget === index ? "max-w-full" : ""
                           }`}
                         />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -120,23 +127,29 @@ function Navbar() {
       {/* Right Hand Side */}
       <section className="flex items-center gap-4">
         <Bell />
-        {/* User Profile Settings */}
-        <div className="flex items-center gap-2">
-          {/* User Icon */}
-          <div className="bg-tertiary p-2 rounded-full">
-            <User color="white" size={18} />
-          </div>
+        <Link to={"/profile"}>
+          {/* User Profile Settings */}
+          <div className="flex items-center gap-2">
+            {/* User Icon */}
+            <div className="bg-tertiary p-2 rounded-full">
+              <User color="white" size={18} />
+            </div>
 
-          {/* Username + Role */}
-          <div className="md:block hidden">
-            <h3 className="text-[16px] font-semibold text-primary ">
-              Pierre Bassem
-            </h3>
-            <span className="text-sm text-subText">Client</span>
-          </div>
+            {/* Username + Role */}
+            <div className="md:block hidden">
+              <h3 className="text-[16px] font-semibold text-primary ">
+                Pierre Bassem
+              </h3>
+              <span className="text-sm text-subText">Client</span>
+            </div>
 
-          <ChevronDown className="hover:rotate-180" color="#75777E" size={18} />
-        </div>
+            <ChevronDown
+              className="hover:rotate-180"
+              color="#75777E"
+              size={18}
+            />
+          </div>
+        </Link>
       </section>
     </nav>
   );

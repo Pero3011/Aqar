@@ -8,7 +8,7 @@ function ProfilePage() {
   return (
     <StaggerContainer
       stagger={0.1}
-      className="max-w-7xl mx-auto flex flex-col gap-8 py-8 px-4 sm:px-6 lg:px-8"
+      className="flex flex-col gap-8"
     >
       {/* Heading */}
       <FadeInItem as="header" className="flex flex-col gap-1">
