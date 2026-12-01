@@ -4,6 +4,7 @@ import FavouritesPage from "../features/client/myFavourites/pages/FavouritesPage
 import AppointmentsPage from "../features/client/myAppointments/pages/AppointmentsPage";
 import DashboardPage from "../features/admin/Dashboard/pages/DashboardPage";
 import PropertiesPage from "../features/properties/pages/PropertiesPage";
+import AuthPage from "../features/auth/pages/AuthPage";
 
 function AppRouter() {
   return (

@@ -8,7 +8,12 @@
   --color-neutral: #F6F7FA;
   --color-subText: #44474D;
   --color-bgLight: #F2F3F6;
-
+  --color-navy: #0b1f3f;
+  --color-navy-dark: #071530;
+  --color-gold: #f2b84b;
+  --color-gold-dark: #a67c00;
+  --color-field: #f1f2f6;
+  --color-page: #eef0f6;
 
   --shadow-small: 0px 1px 8px 0px rgba(0, 0, 0, 0.04);
   --shadow-medium: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
