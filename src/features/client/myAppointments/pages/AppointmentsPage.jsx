@@ -1,5 +1,5 @@
 import { Circle, Earth, MapPin } from "lucide-react";
-import { FadeInItem, StaggerContainer } from "../../../components/shared/PageMotion";
+import { FadeInItem, StaggerContainer } from "../../../../components/shared/PageMotion";
 import AppointmentsKPICardGrid from "../components/AppointmentsKPICardGrid";
 import AppointmentsFilterBar from "../components/AppointmentsFilterBar";
 import AppointmentsCardsGrid from "../components/AppointmentsCardsGrid";

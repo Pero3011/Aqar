@@ -1,4 +1,4 @@
-import { FadeInItem, StaggerContainer } from "../../../components/shared/PageMotion";
+import { FadeInItem, StaggerContainer } from "../../../../components/shared/PageMotion";
 import AppointmentsKPICard from "./AppointmentsKPICard";
 import { CalendarSync, BadgeCheck, Hourglass, CalendarX2 } from "lucide-react";
 

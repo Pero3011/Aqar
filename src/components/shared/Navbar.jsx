@@ -1,8 +1,7 @@
-"use client";
-import { Bell, User, ChevronDown, ChevronUp, Menu } from "lucide-react";
+import { Bell, User, ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 
 const NavLinks = [
   {
@@ -15,7 +14,7 @@ const NavLinks = [
   },
   {
     title: "Favourites",
-    route: "/MyFavourites",
+    route: "/myFavourites",
   },
   {
     title: "My Appointments",
@@ -26,7 +25,6 @@ const NavLinks = [
 const ActiveNavStyles = "font-semibold text-primary";
 
 function Navbar() {
-  const [isTarget, setIsTarget] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   return (
     <nav className="flex items-center justify-between px-8 h-20 border-b border-[#C4C6CE]">
@@ -42,18 +40,30 @@ function Navbar() {
 
         {/* Nav Links */}
         <ul className="items-center gap-6 hidden lg:flex ">
-          {NavLinks.map((link, index) => (
-            <li key={index} className="">
-              <Link
+          {NavLinks.map((link) => (
+            <li key={link.route}>
+              <NavLink
                 to={link.route}
-                onClick={() => setIsTarget(index)}
-                className={`group   cursor-pointer ${isTarget === index ? ActiveNavStyles : "text-subText hover:font-semibold hover:text-primary"}`}
+                end={link.route === "/"}
+                className={({ isActive }) =>
+                  `group cursor-pointer ${
+                    isActive
+                      ? ActiveNavStyles
+                      : "text-subText hover:font-semibold hover:text-primary"
+                  }`
+                }
               >
-                {link.title}
-                <span
-                  className={`block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-secondary ${isTarget === index ? "max-w-full" : ""}`}
-                ></span>
-              </Link>
+                {({ isActive }) => (
+                  <>
+                    {link.title}
+                    <span
+                      className={`block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-secondary ${
+                        isActive ? "max-w-full" : ""
+                      }`}
+                    />
+                  </>
+                )}
+              </NavLink>
             </li>
           ))}
         </ul>
@@ -93,28 +103,31 @@ function Navbar() {
                 />
 
                 <ul className="flex flex-col gap-6 w-60 p-5">
-                  {NavLinks.map((link, index) => (
-                    <li key={index}>
-                      <Link
+                  {NavLinks.map((link) => (
+                    <li key={link.route}>
+                      <NavLink
                         to={link.route}
-                        onClick={() => {
-                          setIsTarget(index);
-                          setIsOpen(false);
-                        }}
-                        className={`group cursor-pointer ${
-                          isTarget === index
-                            ? ActiveNavStyles
-                            : "text-subText hover:font-semibold hover:text-primary"
-                        }`}
+                        end={link.route === "/"}
+                        onClick={() => setIsOpen(false)}
+                        className={({ isActive }) =>
+                          `group cursor-pointer ${
+                            isActive
+                              ? ActiveNavStyles
+                              : "text-subText hover:font-semibold hover:text-primary"
+                          }`
+                        }
                       >
-                        {link.title}
-
-                        <span
-                          className={`block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-secondary ${
-                            isTarget === index ? "max-w-full" : ""
-                          }`}
-                        />
-                      </Link>
+                        {({ isActive }) => (
+                          <>
+                            {link.title}
+                            <span
+                              className={`block max-w-0 group-hover:max-w-full transition-all duration-500 h-0.5 bg-secondary ${
+                                isActive ? "max-w-full" : ""
+                              }`}
+                            />
+                          </>
+                        )}
+                      </NavLink>
                     </li>
                   ))}
                 </ul>

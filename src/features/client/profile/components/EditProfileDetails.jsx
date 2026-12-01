@@ -1,5 +1,5 @@
 import { Save, Shield, UserRoundCog } from "lucide-react";
-import checkPasswordComplexity from "../../../utils/PasswordComplexity";
+import checkPasswordComplexity from "../../../../utils/PasswordComplexity";
 import { useState } from "react";
 
 const egyptLocations = [

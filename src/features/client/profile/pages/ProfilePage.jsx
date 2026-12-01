@@ -1,4 +1,4 @@
-import { FadeInItem, StaggerContainer } from "../../../components/shared/PageMotion";
+import { FadeInItem, StaggerContainer } from "../../../../components/shared/PageMotion";
 import AppointmentAnalytics from "../components/AppointmentAnalytics";
 import EditProfileDetails from "../components/EditProfileDetails";
 import ProfileDetails from "../components/ProfileDetails";

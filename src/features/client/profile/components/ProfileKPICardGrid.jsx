@@ -1,4 +1,4 @@
-import { FadeInItem, StaggerContainer } from "../../../components/shared/PageMotion";
+import { FadeInItem, StaggerContainer } from "../../../../components/shared/PageMotion";
 import { BadgeCheck, Calendar, Circle, Heart, SquarePen, Star, TrendingUp } from "lucide-react";
 import ProfileKPICard from "./ProfileKPICard";
 

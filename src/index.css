@@ -8,6 +8,10 @@
   --color-neutral: #F6F7FA;
   --color-subText: #44474D;
   --color-bgLight: #F2F3F6;
+
+
+  --shadow-small: 0px 1px 8px 0px rgba(0, 0, 0, 0.04);
+  --shadow-medium: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
 }
 
 :root{
