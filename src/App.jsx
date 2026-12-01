@@ -5,7 +5,7 @@ import Client from "./features/client/client";
 function App() {
   return (
     <div>
-      <Admin/>
+      <Client />
     </div>
   );
 }
