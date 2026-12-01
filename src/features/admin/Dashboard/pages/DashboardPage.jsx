@@ -1,5 +1,4 @@
 import { Calendar, Circle, Download, Plus } from "lucide-react";
-import DashboardNav from "../components/DashboardNav";
 import DashboardKPICardGrid from "../components/DashboardKPICardGrid";
 import GraphStatsGrid from "../components/GraphStatsGrid";
 import RecentAddedDataGrid from "../components/RecentAddedDataGrid";
@@ -7,11 +6,6 @@ import RecentAddedDataGrid from "../components/RecentAddedDataGrid";
 function DashboardPage() {
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Navbar */}
-      <nav>
-        <DashboardNav />
-      </nav>
-
       {/* Main Body */}
       <main className="flex flex-col gap-6 p-4 sm:p-6 flex-1 bg-neutral">
         {/* Heading */}

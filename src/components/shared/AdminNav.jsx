@@ -2,9 +2,9 @@ import { Search, Bell, ChevronDown, User, Menu } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import AdminSidebar from "../../../../components/shared/AdminSidebar";
+import AdminSidebar from "./AdminSidebar";
 
-function DashboardNav() {
+function AdminNav() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -103,4 +103,4 @@ function DashboardNav() {
   );
 }
 
-export default DashboardNav;
+export default AdminNav;

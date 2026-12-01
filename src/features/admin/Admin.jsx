@@ -1,3 +1,4 @@
+import AdminNav from "../../components/shared/AdminNav";
 import AdminSidebar from "../../components/shared/AdminSidebar";
 import Footer from "../../components/shared/Footer";
 import AdminRouter from "../../routes/AdminRouter";
@@ -13,6 +14,7 @@ function Admin() {
 
       {/* Main Content */}
       <div className="md:ml-72 min-h-screen flex flex-col">
+        <AdminNav/>
         <main className="flex-1">
           <AdminRouter />
         </main>
