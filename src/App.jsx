@@ -1,6 +1,5 @@
 import "./App.css";
-import Admin from "./features/admin/Admin";
-import Client from "./features/client/client";
+import Client from "./features/client/Client";
 
 function App() {
   return (

@@ -5,7 +5,6 @@ import {
   Clock,
   DoorClosed,
   ExclamationMark,
-  Icon,
   Key,
 } from "lucide-react";
 import DashboardKPICard from "./DashboardKPICard";
