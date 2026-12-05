@@ -7,7 +7,7 @@ function AdminRouter() {
   return (
     <Routes>
       {/* Admin Routes */}
-      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/" element={<DashboardPage />} />
       <Route path="/inventory" element={<InventoryPage />} />
       <Route path="/requests" element={<RequestsPage />} />
     </Routes>
