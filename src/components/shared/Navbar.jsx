@@ -5,10 +5,6 @@ import { Link, NavLink } from "react-router-dom";
 
 const NavLinks = [
   {
-    title: "Home",
-    route: "/",
-  },
-  {
     title: "Properties",
     route: "/properties",
   },
