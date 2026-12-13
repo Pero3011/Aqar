@@ -11,7 +11,7 @@ const links = [
   {
     icon: LayoutDashboard,
     title: "Dashboard",
-    route: "/dashboard",
+    route: "/",
   },
   {
     icon: Building2,

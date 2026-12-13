@@ -28,6 +28,7 @@ const rangeInputClass =
   "pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent outline-none [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#0B1F3A] [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#0B1F3A]";
 
 function Filter() {
+  // --- Filter state ---------------------------------------------------------
   const [keyword, setKeyword] = useState("Nile View");
   const [city, setCity] = useState("Cairo");
   const [neighborhood, setNeighborhood] = useState("Zamalek");
@@ -38,13 +39,51 @@ function Filter() {
     "3 Beds",
   ]);
 
+  // --- Event handlers -------------------------------------------------------
+
+  // "Any" is a shortcut that clears every bedroom selection.
   const toggleBedroom = (option) => {
     setSelectedBedrooms((current) => {
-      if (option === "Any") return [];
-      return current.includes(option)
-        ? current.filter((bedroom) => bedroom !== option)
-        : [...current, option];
+      if (option === "Any") {
+        return [];
+      }
+
+      const isAlreadySelected = current.includes(option);
+
+      if (isAlreadySelected) {
+        // Clicking a selected chip removes it.
+        return current.filter((bedroom) => bedroom !== option);
+      }
+
+      // Clicking an unselected chip adds it.
+      return [...current, option];
     });
+  };
+
+  const handleKeywordChange = (event) => {
+    setKeyword(event.target.value);
+  };
+
+  const handleCityChange = (event) => {
+    setCity(event.target.value);
+  };
+
+  const handleNeighborhoodChange = (event) => {
+    setNeighborhood(event.target.value);
+  };
+
+  // Keep the minimum handle from sliding past the maximum one.
+  const handleMinPriceChange = (event) => {
+    const nextMinPrice = Number(event.target.value);
+    const highestAllowedMin = maxPrice - 1000;
+    setMinPrice(Math.min(nextMinPrice, highestAllowedMin));
+  };
+
+  // Keep the maximum handle from sliding past the minimum one.
+  const handleMaxPriceChange = (event) => {
+    const nextMaxPrice = Number(event.target.value);
+    const lowestAllowedMax = minPrice + 1000;
+    setMaxPrice(Math.max(nextMaxPrice, lowestAllowedMax));
   };
 
   const resetFilters = () => {
@@ -55,6 +94,12 @@ function Filter() {
     setMaxPrice(100000);
     setSelectedBedrooms([]);
   };
+
+  // --- Derived values -------------------------------------------------------
+
+  // The track spans 0 - 100,000, so each 1,000 EGP equals 1% of the width.
+  const minTrackPercent = minPrice / 1000;
+  const maxTrackPercent = 100 - maxPrice / 1000;
 
   return (
     <section className="sticky top-0 z-40 -mx-8 w-[calc(100%+4rem)] bg-white py-4 shadow-sm sm:-mx-6 sm:w-[calc(100%+3rem)] lg:-mx-8 lg:w-[calc(100%+4rem)]">
@@ -69,9 +114,9 @@ function Filter() {
             <input
               type="search"
               value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
+              onChange={handleKeywordChange}
               placeholder="Search by title or landmark..."
-              className="w-full rounded-lg bg-[#F2F3F6] py-2.5 pl-10 pr-3 text-[14px] text-[#191C1E] outline-none placeholder:text-[#75777E] transition-colors focus:bg-white"
+              className="w-full rounded-lg bg-bgLight py-2.5 pl-10 pr-3 text-[14px] text-[#191C1E] outline-none placeholder:text-[#75777E] transition-colors focus:bg-white"
             />
           </div>
 
@@ -79,7 +124,7 @@ function Filter() {
           <div className="relative lg:col-span-2">
             <select
               value={city}
-              onChange={(event) => setCity(event.target.value)}
+              onChange={handleCityChange}
               className={selectClass}
             >
               {cities.map((option) => (
@@ -98,7 +143,7 @@ function Filter() {
           <div className="relative lg:col-span-2">
             <select
               value={neighborhood}
-              onChange={(event) => setNeighborhood(event.target.value)}
+              onChange={handleNeighborhoodChange}
               className={selectClass}
             >
               {neighborhoods.map((option) => (
@@ -114,7 +159,7 @@ function Filter() {
           </div>
 
           {/* Price range */}
-          <div className="flex flex-col justify-center rounded-lg bg-[#F2F3F6] px-3.5 py-1.5 lg:col-span-3">
+          <div className="flex flex-col justify-center rounded-lg bg-bgLight px-3.5 py-1.5 lg:col-span-3">
             <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-subText">
               <span>Price: EGP {minPrice.toLocaleString()}</span>
               <span className="font-semibold text-secondary">
@@ -126,8 +171,8 @@ function Filter() {
               <div
                 className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-secondary"
                 style={{
-                  left: `${minPrice / 1000}%`,
-                  right: `${100 - maxPrice / 1000}%`,
+                  left: `${minTrackPercent}%`,
+                  right: `${maxTrackPercent}%`,
                 }}
               />
               <input
@@ -137,11 +182,7 @@ function Filter() {
                 max={100000}
                 step={1000}
                 value={minPrice}
-                onChange={(event) =>
-                  setMinPrice(
-                    Math.min(Number(event.target.value), maxPrice - 1000),
-                  )
-                }
+                onChange={handleMinPriceChange}
                 className={rangeInputClass}
               />
               <input
@@ -151,11 +192,7 @@ function Filter() {
                 max={100000}
                 step={1000}
                 value={maxPrice}
-                onChange={(event) =>
-                  setMaxPrice(
-                    Math.max(Number(event.target.value), minPrice + 1000),
-                  )
-                }
+                onChange={handleMaxPriceChange}
                 className={`${rangeInputClass} z-10`}
               />
             </div>
@@ -186,10 +223,12 @@ function Filter() {
             Bedrooms:
           </span>
           {bedroomOptions.map((option) => {
-            const isSelected =
-              option === "Any"
-                ? selectedBedrooms.length === 0
-                : selectedBedrooms.includes(option);
+            // "Any" is active when nothing specific is selected.
+            let isSelected = selectedBedrooms.includes(option);
+
+            if (option === "Any") {
+              isSelected = selectedBedrooms.length === 0;
+            }
 
             return (
               <button
@@ -199,7 +238,7 @@ function Filter() {
                 className={`flex items-center gap-1 rounded-full px-3.5 py-1 text-[12px] font-semibold transition-all ${
                   isSelected
                     ? "bg-[#000615] text-white shadow-sm"
-                    : "bg-[#F2F3F6] text-subText hover:bg-[#E7E8EB]"
+                    : "bg-bgLight text-subText hover:bg-[#E7E8EB]"
                 }`}
               >
                 {isSelected && (

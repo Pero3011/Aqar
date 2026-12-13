@@ -20,8 +20,9 @@ import {
   FadeInItem,
   StaggerContainer,
 } from "../../../components/shared/PageMotion";
-import PropertyCard from "./PropertyCard";
+import PropCard from "./PropCard";
 
+// Static data for now. When a real API exists this array will be replaced.
 const properties = [
   {
     id: 1,
@@ -30,6 +31,9 @@ const properties = [
     price: 38000,
     status: "Available",
     tour3d: true,
+    // Only this listing has a built-out details page for now. The card uses
+    // this path to become clickable without affecting the other results.
+    detailsPath: "",
     listedDaysAgo: 1,
     rating: 4.9,
     image:
@@ -160,6 +164,7 @@ const selectClass =
   "cursor-pointer appearance-none bg-transparent pr-5 text-sm font-semibold text-primary outline-none";
 
 function MatchingResults() {
+  // --- State ----------------------------------------------------------------
   const [filters, setFilters] = useState(initialFilters);
   const [sortBy, setSortBy] = useState("price-desc");
   const [view, setView] = useState("grid");
@@ -167,53 +172,177 @@ function MatchingResults() {
   const [favorites, setFavorites] = useState([1, 4]);
   const [toast, setToast] = useState(null);
 
+  // Hide the toast automatically a few seconds after it appears.
   useEffect(() => {
-    if (!toast) return undefined;
+    if (!toast) {
+      return undefined;
+    }
 
     const timer = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
 
+  // --- Sorting --------------------------------------------------------------
   const sortedProperties = useMemo(() => {
+    // Copy first so we never mutate the original `properties` array.
     const sorted = [...properties];
 
-    switch (sortBy) {
-      case "price-asc":
-        return sorted.sort((a, b) => a.price - b.price);
-      case "price-desc":
-        return sorted.sort((a, b) => b.price - a.price);
-      case "rating":
-        return sorted.sort((a, b) => b.rating - a.rating);
-      default:
-        return sorted.sort((a, b) => a.listedDaysAgo - b.listedDaysAgo);
+    // Pick one comparison function based on the selected option.
+    let compareProperties;
+
+    if (sortBy === "price-asc") {
+      compareProperties = (a, b) => a.price - b.price;
+    } else if (sortBy === "price-desc") {
+      compareProperties = (a, b) => b.price - a.price;
+    } else if (sortBy === "rating") {
+      compareProperties = (a, b) => b.rating - a.rating;
+    } else {
+      // "newest" is the fallback: fewer days listed means newer.
+      compareProperties = (a, b) => a.listedDaysAgo - b.listedDaysAgo;
     }
+
+    return sorted.sort(compareProperties);
   }, [sortBy]);
 
+  // --- Event handlers -------------------------------------------------------
+  const handleSortChange = (event) => {
+    setSortBy(event.target.value);
+  };
+
   const removeFilter = (id) => {
-    setFilters((current) => current.filter((filter) => filter.id !== id));
+    setFilters((current) => {
+      return current.filter((filter) => filter.id !== id);
+    });
+  };
+
+  const clearAllFilters = () => {
+    setFilters([]);
   };
 
   const toggleFavorite = (id) => {
     const isSaved = favorites.includes(id);
 
-    setFavorites((current) =>
-      isSaved
-        ? current.filter((favorite) => favorite !== id)
-        : [...current, id],
-    );
+    // 1. Add or remove the property in the saved list.
+    setFavorites((current) => {
+      if (isSaved) {
+        return current.filter((favorite) => favorite !== id);
+      }
 
-    setToast({
-      id: Date.now(),
-      saved: !isSaved,
-      title: isSaved ? "Removed from favorites" : "Property Saved",
-      message: isSaved
-        ? "Removed from your curated favorites list"
-        : "Added to your curated favorites list",
+      return [...current, id];
     });
+
+    // 2. Show a matching toast message.
+    if (isSaved) {
+      setToast({
+        id: Date.now(),
+        saved: false,
+        title: "Removed from favorites",
+        message: "Removed from your curated favorites list",
+      });
+    } else {
+      setToast({
+        id: Date.now(),
+        saved: true,
+        title: "Property Saved",
+        message: "Added to your curated favorites list",
+      });
+    }
   };
 
   const goToPage = (page) => {
-    setCurrentPage(Math.min(Math.max(page, 1), totalPages));
+    // Clamp the requested page inside the valid range.
+    let nextPage = page;
+
+    if (nextPage < 1) {
+      nextPage = 1;
+    } else if (nextPage > totalPages) {
+      nextPage = totalPages;
+    }
+
+    setCurrentPage(nextPage);
+  };
+
+  // --- Derived values -------------------------------------------------------
+  const isGridView = view === "grid";
+  const isListView = view === "list";
+  const hasFilters = filters.length > 0;
+
+  const gridButtonClassName = `rounded-md p-1.5 transition-colors ${
+    isGridView
+      ? "bg-white text-primary shadow-sm"
+      : "text-[#75777E] hover:text-primary"
+  }`;
+
+  const listButtonClassName = `rounded-md p-1.5 transition-colors ${
+    isListView
+      ? "bg-white text-primary shadow-sm"
+      : "text-[#75777E] hover:text-primary"
+  }`;
+
+  const resultsGridClassName = `grid gap-6 ${
+    isListView ? "grid-cols-1" : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+  }`;
+
+  // The toast icon depends on whether the last action saved or removed.
+  let toastIcon = null;
+  let toastIconBackgroundClass = "";
+
+  if (toast) {
+    if (toast.saved) {
+      toastIcon = <Check size={18} />;
+      toastIconBackgroundClass = "bg-[#10B981]";
+    } else {
+      toastIcon = <Heart size={18} />;
+      toastIconBackgroundClass = "bg-[#75777E]";
+    }
+  }
+
+  const toastIconClassName = `flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${toastIconBackgroundClass}`;
+
+  // Attach the current favorite state to a property before rendering it.
+  const getCardProperty = (property) => {
+    const isFavorite = favorites.includes(property.id);
+
+    return {
+      ...property,
+      isFavorite,
+    };
+  };
+
+  // Render a single pagination control: a page button or the "..." spacer.
+  const renderPageItem = (item) => {
+    if (item === "ellipsis") {
+      return (
+        <span
+          key="ellipsis"
+          className="w-8 text-center text-xs font-semibold text-[#75777E]"
+        >
+          ...
+        </span>
+      );
+    }
+
+    const isActivePage = currentPage === item;
+    const ariaCurrent = isActivePage ? "page" : undefined;
+
+    const pageButtonClassName = `flex h-9 w-9 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
+      isActivePage
+        ? "bg-primary text-white shadow-sm"
+        : "bg-bgLight text-primary hover:bg-[#E7E8EB]"
+    }`;
+
+    return (
+      <button
+        key={item}
+        type="button"
+        aria-label={`Go to page ${item}`}
+        aria-current={ariaCurrent}
+        onClick={() => goToPage(item)}
+        className={pageButtonClassName}
+      >
+        {item}
+      </button>
+    );
   };
 
   return (
@@ -256,10 +385,10 @@ function MatchingResults() {
                 </span>
               ))}
 
-              {filters.length > 0 && (
+              {hasFilters && (
                 <button
                   type="button"
-                  onClick={() => setFilters([])}
+                  onClick={clearAllFilters}
                   className="ml-1 text-[11px] font-semibold text-secondary hover:underline"
                 >
                   Clear all
@@ -270,7 +399,7 @@ function MatchingResults() {
 
           {/* Sort & view toggle */}
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 rounded-lg bg-[#F2F3F6] px-3 py-1.5">
+            <div className="flex items-center gap-2 rounded-lg bg-bgLight px-3 py-1.5">
               <span className="text-[11px] font-semibold text-subText">
                 Sort:
               </span>
@@ -278,7 +407,7 @@ function MatchingResults() {
                 <select
                   aria-label="Sort properties"
                   value={sortBy}
-                  onChange={(event) => setSortBy(event.target.value)}
+                  onChange={handleSortChange}
                   className={selectClass}
                 >
                   {sortOptions.map((option) => (
@@ -294,30 +423,22 @@ function MatchingResults() {
               </div>
             </div>
 
-            <div className="flex items-center rounded-lg bg-[#F2F3F6] p-1">
+            <div className="flex items-center rounded-lg bg-bgLight p-1">
               <button
                 type="button"
                 aria-label="Grid view"
-                aria-pressed={view === "grid"}
+                aria-pressed={isGridView}
                 onClick={() => setView("grid")}
-                className={`rounded-md p-1.5 transition-colors ${
-                  view === "grid"
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-[#75777E] hover:text-primary"
-                }`}
+                className={gridButtonClassName}
               >
                 <LayoutGrid size={20} />
               </button>
               <button
                 type="button"
                 aria-label="List view"
-                aria-pressed={view === "list"}
+                aria-pressed={isListView}
                 onClick={() => setView("list")}
-                className={`rounded-md p-1.5 transition-colors ${
-                  view === "list"
-                    ? "bg-white text-primary shadow-sm"
-                    : "text-[#75777E] hover:text-primary"
-                }`}
+                className={listButtonClassName}
               >
                 <List size={20} />
               </button>
@@ -329,19 +450,12 @@ function MatchingResults() {
         <StaggerContainer
           key={`${view}-${sortBy}`}
           stagger={0.06}
-          className={`grid gap-6 ${
-            view === "list"
-              ? "grid-cols-1"
-              : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-          }`}
+          className={resultsGridClassName}
         >
           {sortedProperties.map((property) => (
             <FadeInItem key={property.id} y={16} duration={0.4}>
-              <PropertyCard
-                property={{
-                  ...property,
-                  isFavorite: favorites.includes(property.id),
-                }}
+              <PropCard
+                property={getCardProperty(property)}
                 view={view}
                 onToggleFavorite={toggleFavorite}
               />
@@ -362,43 +476,19 @@ function MatchingResults() {
               type="button"
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className="flex items-center gap-1 rounded-lg bg-[#F2F3F6] px-3.5 py-2 text-xs font-semibold text-subText transition-colors hover:bg-[#E7E8EB] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg bg-bgLight px-3.5 py-2 text-xs font-semibold text-subText transition-colors hover:bg-[#E7E8EB] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={18} />
               <span>Previous</span>
             </button>
 
-            {pageItems.map((item) =>
-              item === "ellipsis" ? (
-                <span
-                  key="ellipsis"
-                  className="w-8 text-center text-xs font-semibold text-[#75777E]"
-                >
-                  ...
-                </span>
-              ) : (
-                <button
-                  key={item}
-                  type="button"
-                  aria-label={`Go to page ${item}`}
-                  aria-current={currentPage === item ? "page" : undefined}
-                  onClick={() => goToPage(item)}
-                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
-                    currentPage === item
-                      ? "bg-primary text-white shadow-sm"
-                      : "bg-[#F2F3F6] text-primary hover:bg-[#E7E8EB]"
-                  }`}
-                >
-                  {item}
-                </button>
-              ),
-            )}
+            {pageItems.map(renderPageItem)}
 
             <button
               type="button"
               onClick={() => goToPage(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className="flex items-center gap-1 rounded-lg bg-[#F2F3F6] px-3.5 py-2 text-xs font-semibold text-subText transition-colors hover:bg-[#E7E8EB] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1 rounded-lg bg-bgLight px-3.5 py-2 text-xs font-semibold text-subText transition-colors hover:bg-[#E7E8EB] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Next</span>
               <ChevronRight size={18} />
@@ -420,13 +510,7 @@ function MatchingResults() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-white shadow-2xl"
           >
-            <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                toast.saved ? "bg-[#10B981]" : "bg-[#75777E]"
-              }`}
-            >
-              {toast.saved ? <Check size={18} /> : <Heart size={18} />}
-            </span>
+            <span className={toastIconClassName}>{toastIcon}</span>
             <div className="flex flex-col pr-2">
               <span className="text-base font-semibold leading-none">
                 {toast.title}
