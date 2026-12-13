@@ -7,8 +7,8 @@ function App() {
   return (
     <div>
       {/* <Auth/> */}
-      {/* <Client/> */}
-      <Admin/>
+      <Client/>
+      {/* <Admin/> */}
     </div>
   );
 }

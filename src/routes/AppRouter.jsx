@@ -13,7 +13,7 @@ function AppRouter() {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/myFavourites" element={<FavouritesPage />} />
       <Route path="/myAppointments" element={<AppointmentsPage />} />
-      <Route path="/properties" element={<PropertiesPage />} />
+      <Route path="/" element={<PropertiesPage />} />
     </Routes>
   );
 }

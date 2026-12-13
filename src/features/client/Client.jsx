@@ -7,9 +7,7 @@ function Client() {
       <div>
         <Navbar />
         <div className="py-6 px-6 min-h-screen bg-neutral overflow-hidden">
-          <div className="max-w-7xl m-auto">
             <AppRouter />
-          </div>
         </div>
         <Footer />
       </div>

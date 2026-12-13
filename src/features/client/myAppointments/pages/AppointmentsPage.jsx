@@ -7,7 +7,7 @@ import AppointmentsPagination from "../components/AppointmentsPagination";
 
 function AppointmentsPage() {
   return (
-    <StaggerContainer stagger={0.1} className="flex flex-col gap-6">
+    <StaggerContainer stagger={0.1} className="max-w-7xl m-auto flex flex-col gap-6">
       {/* Path */}
       <FadeInItem>
         <span className="text-[12px]">{`Portal > My Account > My Viewing Appointments`}</span>
