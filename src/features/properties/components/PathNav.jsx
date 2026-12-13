@@ -33,7 +33,7 @@ function PathNav({ property }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Back link */}
         <Link
-          to="/properties"
+          to="/"
           className="inline-flex w-fit items-center gap-2 rounded-lg text-sm font-semibold text-primary transition-colors hover:text-secondary"
         >
           <ArrowLeft size={18} />

@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import ProfilePage from "../features/client//profile/pages/ProfilePage";
-import FavouritesPage from "../features/client/myFavourites/pages/FavouritesPage";
+import FavouritesPage from "../features/favourites/pages/FavouritesPage";
 import AppointmentsPage from "../features/client/myAppointments/pages/AppointmentsPage";
 import PropsPage from "../features/properties/pages/PropsPage";
 import DetailsPage from "../features/properties/pages/DetailsPage";
