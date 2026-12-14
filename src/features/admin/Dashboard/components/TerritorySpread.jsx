@@ -1,23 +1,27 @@
-const territories = [
-  { name: "New Cairo", count: 46, barWidth: "w-[36%]" },
-  { name: "Zamalek", count: 32, barWidth: "w-[26%]" },
-  { name: "Maadi", count: 28, barWidth: "w-[22%]" },
-  { name: "Sheikh Zayed", count: 22, barWidth: "w-[17%]" },
-  { name: "Alexandria Waterfront", count: 14, barWidth: "w-[11%]" },
-];
+import { useFetch } from "../../../../hooks/useFetch";
+import { dashboardService } from "../../../../services/dashboardService";
+import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
 
 function TerritorySpread() {
+  const {
+    data: territories,
+    loading,
+    error,
+    retry,
+  } = useFetch(() => dashboardService.getTerritorySpread(), []);
+
+  if (loading) return <LoadingState message="Loading territories..." />;
+  if (error) return <ErrorState message={error} onRetry={retry} />;
+
   return (
     <div className="flex flex-col justify-between gap-5 p-5 rounded-xl shadow-medium bg-white">
-      {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-primary">Territory Spread</h2>
         <span className="text-xs font-semibold text-subText">Top 5</span>
       </div>
 
-      {/* Territory Bars */}
       <div className="flex flex-col gap-3">
-        {territories.map((territory) => (
+        {(territories || []).map((territory) => (
           <div key={territory.name} className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-primary truncate">
@@ -36,7 +40,6 @@ function TerritorySpread() {
         ))}
       </div>
 
-      {/* Footer */}
       <p className="text-xs font-medium text-subText">
         Highest demand volume: New Cairo 5th Settlement
       </p>

@@ -114,7 +114,7 @@ function FavouritesCard({ property, onRemove }) {
 
           {isAvailable ? (
             <Link
-              to="/properties/details"
+              to={`/properties/${property.id}`}
               className="inline-flex items-center gap-1 font-bold text-primary hover:text-[#7D5700] transition-colors"
             >
               <span>View Details</span>

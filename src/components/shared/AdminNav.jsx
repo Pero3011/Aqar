@@ -1,5 +1,4 @@
 import { Search, Bell, ChevronDown, User, Menu } from "lucide-react";
-import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import AdminSidebar from "./AdminSidebar";
@@ -74,29 +73,27 @@ function AdminNav() {
           <Bell size={20} />
         </button>
         <section>
-          <Link to="/profile">
-            {/* User Profile Settings */}
-            <div className="flex items-center gap-2">
-              {/* User Icon */}
-              <div className="bg-tertiary p-2 rounded-full shrink-0">
-                <User color="white" size={18} />
-              </div>
-
-              {/* Username + Role */}
-              <div className="hidden md:block">
-                <h3 className="text-sm font-semibold text-primary leading-tight">
-                  Pierre Bassem
-                </h3>
-                <span className="text-xs text-subText">Admin</span>
-              </div>
-
-              <ChevronDown
-                className="hidden sm:block transition-transform hover:rotate-180"
-                color="#75777E"
-                size={18}
-              />
+          {/* TODO: link to admin profile page when implemented */}
+          <div className="flex items-center gap-2">
+            {/* User Icon */}
+            <div className="bg-tertiary p-2 rounded-full shrink-0">
+              <User color="white" size={18} />
             </div>
-          </Link>
+
+            {/* Username + Role */}
+            <div className="hidden md:block">
+              <h3 className="text-sm font-semibold text-primary leading-tight">
+                Pierre Bassem
+              </h3>
+              <span className="text-xs text-subText">Admin</span>
+            </div>
+
+            <ChevronDown
+              className="hidden sm:block transition-transform hover:rotate-180"
+              color="#75777E"
+              size={18}
+            />
+          </div>
         </section>
       </div>
     </nav>

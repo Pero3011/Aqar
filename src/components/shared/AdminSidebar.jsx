@@ -11,17 +11,17 @@ const links = [
   {
     icon: LayoutDashboard,
     title: "Dashboard",
-    route: "/",
+    route: "/admin",
   },
   {
     icon: Building2,
     title: "Property Inventory",
-    route: "/inventory",
+    route: "/admin/inventory",
   },
   {
     icon: CalendarDays,
     title: "Viewing Requests",
-    route: "/requests",
+    route: "/admin/requests",
   },
 ];
 
@@ -50,6 +50,7 @@ function AdminSidebar() {
                 <li key={link.route}>
                   <NavLink
                     to={link.route}
+                    end={link.route === "/admin"}
                     className={({ isActive }) =>
                       `flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 hover:text-white transition-colors ${
                         isActive ? activeStyles : ""

@@ -1,16 +1,29 @@
+import { Suspense, lazy } from "react";
 import { Routes, Route } from "react-router-dom";
-import DashboardPage from "../features/admin/Dashboard/pages/DashboardPage";
-import InventoryPage from "../features/admin/Inventory/pages/InventoryPage";
-import RequestsPage from "../features/admin/Requests/pages/RequestsPage";
+import NotFoundPage from "../components/shared/NotFoundPage";
+import PageLoader from "../components/shared/PageLoader";
+
+const DashboardPage = lazy(
+  () => import("../features/admin/Dashboard/pages/DashboardPage"),
+);
+const InventoryPage = lazy(
+  () => import("../features/admin/Inventory/pages/InventoryPage"),
+);
+const RequestsPage = lazy(
+  () => import("../features/admin/Requests/pages/RequestsPage"),
+);
 
 function AdminRouter() {
   return (
-    <Routes>
-      {/* Admin Routes */}
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/inventory" element={<InventoryPage />} />
-      <Route path="/requests" element={<RequestsPage />} />
-    </Routes>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Admin Routes */}
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/inventory" element={<InventoryPage />} />
+        <Route path="/requests" element={<RequestsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

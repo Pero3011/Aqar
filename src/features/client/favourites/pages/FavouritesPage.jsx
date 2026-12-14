@@ -3,115 +3,53 @@ import { useState } from "react";
 import {
   FadeInItem,
   StaggerContainer,
-} from "../../../components/shared/PageMotion";
-import Pagination from "../../../components/shared/Pagination";
+} from "../../../../components/shared/PageMotion";
+import Pagination from "../../../../components/shared/Pagination";
 import FavouritesFilterBar from "../components/FavouritesFilterBar";
 import FavouritesCardGrid from "../components/FavouritesCardGrid";
-
-const initialFavourites = [
-  {
-    id: "AQ-9421",
-    title: "Modern Nile View Penthouse",
-    location: "Zamalek, Cairo",
-    district: "Cairo",
-    badgeLocation: "Zamalek",
-    price: 38000,
-    beds: 3,
-    baths: 2.5,
-    area: 220,
-    status: "Available",
-    savedOn: "Feb 12, 2025",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-8051",
-    title: "Katameya Heights Duplex",
-    location: "New Cairo, Cairo",
-    district: "Cairo",
-    badgeLocation: "Fifth Settlement",
-    price: 45000,
-    beds: 4,
-    baths: 4,
-    area: 260,
-    status: "Available",
-    savedOn: "Feb 08, 2025",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-  {
-    id: "AQ-7319",
-    title: "Degla Garden Residence",
-    location: "Maadi, Cairo",
-    district: "Cairo",
-    badgeLocation: "Maadi",
-    price: 32000,
-    beds: 3,
-    baths: 2,
-    area: 195,
-    status: "Available",
-    savedOn: "Jan 29, 2025",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-6210",
-    title: "Contemporary Furnished Flat",
-    location: "Degla, Maadi",
-    district: "Cairo",
-    badgeLocation: "Degla",
-    price: 18500,
-    beds: 2,
-    baths: 2,
-    area: 140,
-    status: "Rented",
-    availabilityNote: "Available from May",
-    savedOn: "Jan 15, 2025",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-  {
-    id: "AQ-5540",
-    title: "Gleem Waterfront Panoramic Flat",
-    location: "San Stefano, Alexandria",
-    district: "Alexandria",
-    badgeLocation: "Waterfront",
-    price: 30000,
-    beds: 3,
-    baths: 3,
-    area: 210,
-    status: "Available",
-    savedOn: "Jan 04, 2025",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-4188",
-    title: "Boutique Compound Residence",
-    location: "Sheikh Zayed, Giza",
-    district: "Giza",
-    badgeLocation: "West Town",
-    price: 22000,
-    beds: 3,
-    baths: 2,
-    area: 185,
-    status: "Available",
-    savedOn: "Dec 28, 2024",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-];
+import { useFetch } from "../../../../hooks/useFetch";
+import { propertyService } from "../../../../services/propertyService";
+import {
+  ErrorState,
+  LoadingState,
+} from "../../../../components/shared/DataState";
+import { useFavourites } from "../../../../context/FavouritesContext";
+import { allProperties } from "../../../../data/properties";
 
 function FavouritesPage() {
-  const [favourites, setFavourites] = useState(initialFavourites);
+  const { favourites: savedIds, toggleFavourite } = useFavourites();
+  const { loading, error, retry } = useFetch(
+    () => propertyService.getProperties(),
+    [],
+  );
+
+  const favourites = savedIds
+    .map((id) => allProperties.find((p) => String(p.id) === String(id)))
+    .filter(Boolean)
+    .map((p) => ({
+      id: p.id,
+      title: p.title,
+      location: p.location,
+      district: p.city || "Cairo",
+      badgeLocation: p.neighborhood || p.location,
+      price: p.price,
+      beds: p.bedrooms || 3,
+      baths: p.baths || 2,
+      area: p.area || 180,
+      status: p.status,
+      availabilityNote: "Available from May",
+      savedOn: "Feb 12, 2025",
+      image: p.image,
+    }));
+
   const [search, setSearch] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("All Districts");
   const [sortBy, setSortBy] = useState("newest");
   const [showEmptyPreview, setShowEmptyPreview] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const handleRemove = (id: string) => {
-    setFavourites((prev) => prev.filter((item) => item.id !== id));
+  const handleRemove = (id) => {
+    toggleFavourite(id);
   };
 
   const filteredFavourites = showEmptyPreview
@@ -192,12 +130,12 @@ function FavouritesPage() {
       <FadeInItem>
         <FavouritesFilterBar
           search={search}
-          onSearchChange={(val: string) => {
+          onSearchChange={(val) => {
             setSearch(val);
             setCurrentPage(1);
           }}
           activeDistrict={activeDistrict}
-          onDistrictChange={(val: string) => {
+          onDistrictChange={(val) => {
             setActiveDistrict(val);
             setCurrentPage(1);
           }}
@@ -208,10 +146,14 @@ function FavouritesPage() {
 
       {/* Cards Grid */}
       <FadeInItem>
-        <FavouritesCardGrid
-          properties={filteredFavourites}
-          onRemove={handleRemove}
-        />
+        {loading && <LoadingState message="Loading saved residences..." />}
+        {error && <ErrorState message={error} onRetry={retry} />}
+        {!loading && !error && (
+          <FavouritesCardGrid
+            properties={filteredFavourites}
+            onRemove={handleRemove}
+          />
+        )}
       </FadeInItem>
 
       {/* Pagination */}

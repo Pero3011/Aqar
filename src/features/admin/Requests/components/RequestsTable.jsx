@@ -6,124 +6,9 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import Pagination from "../../../../components/shared/Pagination";
-
-const advisors = [
-  "Tarek Nour (Senior Advisor)",
-  "Sarah Hegazy (Zayed & Cairo)",
-  "Omar Kabil (Maadi Lead)",
-  "Tarek Nour",
-];
-
-const initialRequests = [
-  {
-    id: "AQ-9421",
-    initials: "KM",
-    avatarClass: "bg-primary text-white",
-    clientName: "Karim Mansour",
-    badge: "Verified",
-    badgeClass: "bg-amber-50 text-[#7D5700]",
-    email: "karim.mansour@gmail.com",
-    phone: "+20 100 123 4567",
-    propertyTitle: "Modern Nile View Penthouse",
-    location: "Zamalek, Cairo",
-    price: "EGP 38,000 / mo",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-    date: "Tomorrow, Feb 18, 2025",
-    time: "02:00 PM - 03:00 PM (1h Slot)",
-    note: '"Interested in corporate lease terms and 2 reserved underground parking slots."',
-    concierge: "Tarek Nour (Senior Advisor)",
-    conciergeStatus: "Slot Available on Calendar",
-    conciergeEditable: true,
-    status: "Pending Review",
-  },
-  {
-    id: "AQ-8419",
-    initials: "LM",
-    avatarClass: "bg-bgLight text-primary",
-    clientName: "Laila Mostafa",
-    badge: "Pre-Approved",
-    badgeClass: "bg-bgLight text-primary",
-    email: "laila.m@aucegypt.edu",
-    phone: "+20 112 984 5512",
-    propertyTitle: "Katameya Heights Duplex",
-    location: "New Cairo",
-    price: "EGP 45,000 / mo",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-    date: "Wed, Feb 19, 2025",
-    time: "11:00 AM - 12:00 PM",
-    note: '"Looking for immediate move-in by March 1st. Please confirm pet policy."',
-    concierge: "Sarah Hegazy (Zayed & Cairo)",
-    conciergeStatus: "Available",
-    conciergeEditable: true,
-    status: "Pending Review",
-  },
-  {
-    id: "AQ-7934",
-    initials: "OS",
-    avatarClass: "bg-bgLight text-primary",
-    clientName: "Omar Sherif",
-    badge: null,
-    email: "o.sherif@cibeg.com",
-    phone: "+20 122 341 8890",
-    propertyTitle: "Degla Garden Residence",
-    location: "Degla, Maadi",
-    price: "EGP 32,000 / mo",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-    date: "Thu, Feb 20, 2025",
-    time: "04:00 PM - 05:00 PM",
-    note: '"Weekend viewing preferred. Please ensure terrace access is unlocked."',
-    concierge: "Omar Kabil (Maadi Lead)",
-    conciergeStatus: "Available",
-    conciergeEditable: true,
-    status: "Pending Review",
-  },
-  {
-    id: "AQ-7104",
-    initials: "YF",
-    avatarClass: "bg-bgLight text-primary",
-    clientName: "Youssef Fahmy",
-    badge: null,
-    email: "y.fahmy@vodafone.com",
-    phone: "+20 106 554 2219",
-    propertyTitle: "Boutique Compound Residence",
-    location: "Sheikh Zayed, Giza",
-    price: "EGP 22,000 / mo",
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-    date: "Fri, Feb 21, 2025",
-    time: "10:00 AM (Confirmed Slot)",
-    note: "Visitor pass sent to Sheikh Zayed Security Gate 2.",
-    concierge: "Tarek Nour",
-    conciergeStatus: "Assigned & Notified",
-    conciergeEditable: false,
-    status: "Confirmed",
-  },
-  {
-    id: "AQ-5511",
-    initials: "DA",
-    avatarClass: "bg-gray-100 text-subText",
-    clientName: "Dina El-Alfy",
-    badge: null,
-    email: "dina.alfy@gmail.com",
-    phone: "+20 100 443 1187",
-    propertyTitle: "Contemporary Furnished Flat",
-    location: "Degla, Maadi",
-    price: "EGP 18,500 / mo",
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-    date: "Sun, Feb 16, 2025 • 12:00 PM",
-    time: null,
-    cancellationNote:
-      '"Client cancelled due to travel conflict. Unit released back to available slots."',
-    concierge: "None (Cancelled)",
-    conciergeStatus: null,
-    conciergeEditable: false,
-    status: "Cancelled",
-  },
-];
+import { useFetch } from "../../../../hooks/useFetch";
+import { requestService } from "../../../../services/requestService";
+import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
 
 const statusBadgeStyles = {
   "Pending Review": "bg-amber-50 text-[#7D5700]",
@@ -132,13 +17,28 @@ const statusBadgeStyles = {
 };
 
 function RequestsTable() {
-  const [requests, setRequests] = useState(initialRequests);
+  const {
+    data,
+    setData,
+    loading,
+    error,
+    retry,
+  } = useFetch(() => requestService.getAdminRequests(), []);
   const [currentPage, setCurrentPage] = useState(1);
 
+  if (loading) return <LoadingState message="Loading viewing requests..." />;
+  if (error) return <ErrorState message={error} onRetry={retry} />;
+
+  const advisors = data?.advisors || [];
+  const requests = data?.requests || [];
+
   const handleConciergeChange = (id, value) => {
-    setRequests((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, concierge: value } : item)),
-    );
+    setData((prev) => ({
+      ...prev,
+      requests: (prev?.requests || []).map((item) =>
+        item.id === id ? { ...item, concierge: value } : item,
+      ),
+    }));
   };
 
   return (

@@ -1,111 +1,25 @@
 import { BedDouble, Ruler } from "lucide-react";
 import { useState } from "react";
 import Pagination from "../../../../components/shared/Pagination";
-
-const initialProperties = [
-  {
-    id: "AQ-9421",
-    title: "Modern Nile View Penthouse",
-    district: "Zamalek",
-    governorate: "Cairo Governorate",
-    rate: 38000,
-    beds: 3,
-    area: 220,
-    available: true,
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-8051",
-    title: "Katameya Heights Duplex",
-    district: "New Cairo",
-    governorate: "Cairo Governorate",
-    rate: 45000,
-    beds: 4,
-    area: 260,
-    available: true,
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-  {
-    id: "AQ-7319",
-    title: "Degla Garden Residence",
-    district: "Degla, Maadi",
-    governorate: "Cairo Governorate",
-    rate: 32000,
-    beds: 3,
-    area: 195,
-    available: true,
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-6210",
-    title: "Contemporary Furnished Flat",
-    district: "Degla, Maadi",
-    governorate: "Cairo Governorate",
-    rate: 18500,
-    beds: 2,
-    area: 140,
-    available: false,
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-  {
-    id: "AQ-5540",
-    title: "Gleem Waterfront Panoramic Flat",
-    district: "San Stefano",
-    governorate: "Alexandria",
-    rate: 30000,
-    beds: 3,
-    area: 210,
-    available: true,
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-4188",
-    title: "Boutique Compound Residence",
-    district: "Sheikh Zayed",
-    governorate: "Giza",
-    rate: 22000,
-    beds: 3,
-    area: 185,
-    available: true,
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-  {
-    id: "AQ-3920",
-    title: "Mivida Twin Villa",
-    district: "5th Settlement",
-    governorate: "New Cairo",
-    rate: 95000,
-    beds: 4,
-    area: 310,
-    available: true,
-    image:
-      "https://media.istockphoto.com/id/2155879454/photo/this-is-an-exterior-photo-of-a-home-for-sale-in-beverly-hills-ca.jpg?s=612x612&w=0&k=20&c=uSKacMQvmaYX5Pf5Br7pUfErYQbNt_UWXRTjfwrdSDQ=",
-  },
-  {
-    id: "AQ-2104",
-    title: "Corniche Seafront Flat",
-    district: "Gleem",
-    governorate: "Alexandria",
-    rate: 36000,
-    beds: 3,
-    area: 190,
-    available: false,
-    image:
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrTCFoUxDd36DzbsmY72-GE6SITNtOOwqQqEkq5A3amNAUM4WpfOcFSls&s=10",
-  },
-];
+import { useFetch } from "../../../../hooks/useFetch";
+import { propertyService } from "../../../../services/propertyService";
+import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
 
 function InventoryTable() {
-  const [properties, setProperties] = useState(initialProperties);
+  const {
+    data: fetchedProperties,
+    setData: setProperties,
+    loading,
+    error,
+    retry,
+  } = useFetch(() => propertyService.getInventoryProperties(), []);
+  const properties = fetchedProperties || [];
   const [selectedIds, setSelectedIds] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(10);
+
+  if (loading) return <LoadingState message="Loading inventory..." />;
+  if (error) return <ErrorState message={error} onRetry={retry} />;
 
   const allSelected =
     properties.length > 0 && selectedIds.length === properties.length;
@@ -122,7 +36,7 @@ function InventoryTable() {
 
   const toggleAvailability = (id) => {
     setProperties((prev) =>
-      prev.map((item) =>
+      (prev || []).map((item) =>
         item.id === id ? { ...item, available: !item.available } : item,
       ),
     );

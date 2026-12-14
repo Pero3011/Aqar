@@ -1,16 +1,28 @@
-import "./App.css";
+import { Suspense, lazy } from "react";
+import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/shared/ProtectedRoute";
+import PageLoader from "./components/shared/PageLoader";
 
-import Admin from "./features/admin/Admin";
-import Client from "./features/client/Client";
-import Auth from "./routes/Auth";
+const Admin = lazy(() => import("./features/admin/Admin"));
+const Client = lazy(() => import("./features/client/Client"));
+const Auth = lazy(() => import("./routes/Auth"));
 
 function App() {
   return (
-    <div>
-      {/* <Auth/> */}
-      <Client/>
-      {/* <Admin/> */}
-    </div>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route path="/auth/*" element={<Auth />} />
+        <Route
+          path="/admin/*"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/*" element={<Client />} />
+      </Routes>
+    </Suspense>
   );
 }
 

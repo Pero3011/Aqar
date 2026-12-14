@@ -15,7 +15,6 @@ function PropCard({ property, view = "grid", onToggleFavorite }) {
     specs,
     isFavorite,
     tour3d,
-    detailsPath,
   } = property;
 
   const isList = view === "list";
@@ -58,12 +57,14 @@ function PropCard({ property, view = "grid", onToggleFavorite }) {
   const heartFill = isFavorite ? "currentColor" : "none";
 
   // --- Event handlers -------------------------------------------------------
-  const handleFavoriteClick = () => {
-    onToggleFavorite(id);
+  const handleFavoriteClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onToggleFavorite?.(id);
   };
 
   return (
-    <Link to="/properties/details">
+    <Link to={`/properties/${id}`} className="block h-full">
       <article className={cardClassName}>
         {/* Media */}
         <div className={mediaClassName}>
@@ -128,13 +129,11 @@ function PropCard({ property, view = "grid", onToggleFavorite }) {
               </h3>
 
               {/* The arrow is a visual hint that this card opens a details page. */}
-              {detailsPath && (
-                <ArrowRight
-                  size={18}
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-secondary transition-transform group-hover:translate-x-0.5"
-                />
-              )}
+              <ArrowRight
+                size={18}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-secondary transition-transform group-hover:translate-x-0.5"
+              />
             </div>
           </div>
 
@@ -163,16 +162,6 @@ function PropCard({ property, view = "grid", onToggleFavorite }) {
             })}
           </div>
         </div>
-
-        {/* Stretched link makes the whole card clickable. It sits above the
-          content but below the favorite button (z-20), so saving still works. */}
-        {detailsPath && (
-          <Link
-            to={detailsPath}
-            aria-label={`View details for ${title}`}
-            className="absolute inset-0 z-10 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-inset"
-          />
-        )}
       </article>
     </Link>
   );

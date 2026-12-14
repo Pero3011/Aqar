@@ -18,7 +18,7 @@ const defaultData = [
   },
 ];
 
-function CustomePieChart({ data = defaultData }) {
+function CustomPieChart({ data = defaultData }) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (
@@ -58,4 +58,4 @@ function CustomePieChart({ data = defaultData }) {
   );
 }
 
-export default CustomePieChart;
+export default CustomPieChart;

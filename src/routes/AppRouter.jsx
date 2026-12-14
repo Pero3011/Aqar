@@ -1,21 +1,55 @@
-import { Routes, Route } from "react-router-dom";
-import ProfilePage from "../features/client//profile/pages/ProfilePage";
-import FavouritesPage from "../features/favourites/pages/FavouritesPage";
-import AppointmentsPage from "../features/client/myAppointments/pages/AppointmentsPage";
-import PropsPage from "../features/properties/pages/PropsPage";
-import DetailsPage from "../features/properties/pages/DetailsPage";
+import { Suspense, lazy } from "react";
+import { Navigate, Routes, Route } from "react-router-dom";
+import NotFoundPage from "../components/shared/NotFoundPage";
+import InfoPlaceholderPage from "../components/shared/InfoPlaceholderPage";
+import PageLoader from "../components/shared/PageLoader";
+
+const ProfilePage = lazy(
+  () => import("../features/client/profile/pages/ProfilePage"),
+);
+const FavouritesPage = lazy(
+  () => import("../features/client/favourites/pages/FavouritesPage"),
+);
+const AppointmentsPage = lazy(
+  () => import("../features/client/myAppointments/pages/AppointmentsPage"),
+);
+const PropsPage = lazy(() => import("../features/properties/pages/PropsPage"));
+const DetailsPage = lazy(
+  () => import("../features/properties/pages/DetailsPage"),
+);
 
 function AppRouter() {
   return (
-    <Routes>
-      {/* Client Routes */}
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/myFavourites" element={<FavouritesPage />} />
-      <Route path="/myAppointments" element={<AppointmentsPage />} />
-      <Route path="/" element={<PropsPage />} />
-      <Route path="/properties/details" element={<DetailsPage />} />
-
-    </Routes>
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Client Routes */}
+        <Route path="/" element={<PropsPage />} />
+        <Route path="/properties" element={<Navigate to="/" replace />} />
+        <Route path="/properties/:id" element={<DetailsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/myFavourites" element={<FavouritesPage />} />
+        <Route path="/myAppointments" element={<AppointmentsPage />} />
+        <Route
+          path="/terms"
+          element={
+            <InfoPlaceholderPage
+              title="Terms of Brokerage"
+              description="Standard residential and commercial brokerage terms for Aqar Real Estate Hub."
+            />
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <InfoPlaceholderPage
+              title="Privacy Policy"
+              description="How Aqar Real Estate Hub collects, uses, and protects your account information."
+            />
+          }
+        />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
   );
 }
 

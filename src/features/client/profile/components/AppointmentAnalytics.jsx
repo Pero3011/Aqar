@@ -1,5 +1,5 @@
 import { Circle } from "lucide-react";
-import CustomePieChart from "./CustomePieChart";
+import CustomPieChart from "./CustomPieChart";
 
 const appointmentData = [
   {
@@ -39,7 +39,7 @@ function AppointmentAnalytics() {
       </div>
 
       {/* Pie Chart */}
-      <CustomePieChart data={appointmentData} />
+      <CustomPieChart data={appointmentData} />
 
       {/* Chart Dimensions */}
       <div className="flex flex-col gap-2">

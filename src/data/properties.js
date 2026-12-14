@@ -1,0 +1,448 @@
+import { Anchor, Bath, BedDouble, Landmark, Ruler, Trees } from "lucide-react";
+
+const defaultGallery = [
+  {
+    src: "https://lh3.googleusercontent.com/aida-public/AB6AXuD3UWZ2C69awDFv9Y1dPUkAvvSTaXFMZQ2L-z9V7DvH0hrMfeTNtJlDbOvFVugjyau5_9yoI8YBDDMkwI70n7dJBuPBLj7xRkAYNJlZ0X_KJeNfPh_SDWhqwCNb3fsK4795DW6nOHxYwzkoxEY3hLDVZeuFEfXwGSYbDaP1GckC8F9EB4xwqunFaKksZ9g8SYbajuKHbEALdgv2p5KFWqR3EYjV1VZRDCQskc9dX4M",
+    alt: "Living room with floor-to-ceiling windows",
+  },
+  {
+    src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDQAu40RfeZn14qwRyAUGFCffiHwutoNaXzDniSp5ymz0d_mEn6MUbfYf2x48XEAp1Ddh2rzDzzarKV7kQuuUu30WVyFXDPzb-zjC8nfQ2vawC8rGp3GX3D_KgNRMjwpw2OcnDEWoZDCervoN6Y5-G8Pqa0o2ZauV_Kv53rFChd0xyhZXDehBEeMhDCDBpXR-XaG7eGUf1tsWocl_n0PVi2pdV_j_knJChRxfZqHiE",
+    alt: "Private wrap-around terrace at twilight",
+  },
+  {
+    src: "https://lh3.googleusercontent.com/aida-public/AB6AXuDNQ-JwJK_R-eQfP9G9JQ4O8vKF5p9ukZCV9TA_Hi26Mq3KpxOzdKhJIOOQA8YqqowzGYJMZS4ANBkLjpIche1f0aEmVhCfIbI0iQ5vyx-rBENb2DwSJKwEDiqhaY29uBwhJDpCP_LuNl7NCgYKW7Y5jvy1G9O9fpNUM7Vqjo5IvsDbs1Mr4GfTvZOvTHVF5Dn7dQBPUQ5e_SvmDkO4Bq6GpVmTzArc2uzB7MB7wCU",
+    alt: "Master bedroom suite with panoramic views",
+  },
+  {
+    src: "https://lh3.googleusercontent.com/aida-public/AB6AXuBzVdRyGc_18TwgQLErvfAU_RL3fs8TUIEYpBWDraFFib5ZUrLwc8laznV4qDx9-_uiLG0jNpis9TADNnLO2nYhhKgVqfYPPotOYTJXkIPtledtSaFO0PLQ81FDOhv6AqCoX7StdF6TkJUosD1tP2uprkdnU63DVCjVfnOr1c2id2JjcqHPJc1us_P6XryDLhWVSmivVaUv-UKhZVAyaDVzaFBiZl-cEHSyBpQESWM",
+    alt: "Minimalist kitchen with marble island",
+  },
+  {
+    src: "https://lh3.googleusercontent.com/aida-public/AB6AXuA7dCGW3LAOaKdKk166wbj53G47P7VDDxfq5EVB-1QmOdxcD373uG7eGFsL0ovlabRX9dOXGDfAzn_KcScE_q_hq_n0Dr_Gr6SFtosa10nrRPSjs6bHQGLH4EQAzKRLq0YBEEJHlKKlft4kICh-EzHpMSSv3h5-19-6Nm68fCWE4x1x1DijCgRI09tY0kWaPsLQvzswgLNvHi1UkqQmr7c0EuN56iMRzdt3T9H1EaM",
+    alt: "Spa-inspired master bathroom",
+  },
+];
+
+const defaultReviews = [
+  {
+    id: 1,
+    author: "Tariq El-Masry",
+    date: "Feb 14, 2025",
+    rating: 5,
+    text: "Breathtaking views and top-notch acoustic insulation — completely quiet inside despite being in a central neighborhood.",
+  },
+  {
+    id: 2,
+    author: "Nadia Mansour",
+    date: "Jan 28, 2025",
+    rating: 5,
+    text: "Immaculate finishes and a very responsive building concierge. The walkthrough matched the photos 100%.",
+  },
+  {
+    id: 3,
+    author: "Dr. Hisham Farid",
+    date: "Jan 09, 2025",
+    rating: 4,
+    text: "Spacious master suite and a well-equipped kitchen. Underground parking is a huge plus.",
+  },
+];
+
+const defaultPanorama =
+  "https://lh3.googleusercontent.com/aida-public/AB6AXuA1yw52A-BIqTulMON7FmXyXZaeDiZVMjKQkxYpYK_jKepfD5gCZINEuM13XigtIYLlCughiRYSIIWIW6Gopnio7h_utkatPivduV7ixKi7aNYpb-2cNCOIFlew7NCTS3YoSlJqoTcjuC28NcOBaC2p2_XZjLHbJ92g2qhSsX1J3TieGTY0Yeql98EsgauJAfoOJvBIpcewr2xqFsE9ZUrb-WDjfhGERQ1uwqQojw8";
+
+export const propertiesData = [
+  {
+    id: 1,
+    reference: "AQ-2026-084",
+    title: "Modern Nile View Penthouse",
+    city: "Cairo",
+    neighborhood: "Zamalek",
+    location: "Zamalek, Cairo",
+    price: 38000,
+    status: "Available",
+    tour3d: true,
+    listedDaysAgo: 1,
+    bedrooms: 3,
+    baths: 2.5,
+    area: 220,
+    rating: 4.8,
+    reviewCount: 22,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAy0Gmh_BfNxTPIiuwb9ShCOQxWgRVy_sw1NRKIDj-U2zj9AVa8VVzdzNu92sMyfhqe3deoNMAtgBd_yS0z3zwEitloq6X45vG5Nyzu7lOVpMu-31QyesszxNIF4Za7CfYWMsuZfDPVVhTLZcxrP7WtkiSqilr3IohLbLWfa64DqlVaHCyhCvAiq7jwDRI7-dVbCmhLq3Mauann0DJiObZq8-dYRbKDlCWR-H93Tu0",
+    imageAlt:
+      "Expansive luxury penthouse living room in Zamalek Cairo with floor-to-ceiling glass windows offering a panoramic view of the Nile River at golden hour",
+    specs: [
+      { icon: BedDouble, label: "3 Beds" },
+      { icon: Bath, label: "2 Baths" },
+      { icon: Ruler, label: "220 m²" },
+    ],
+    description: [
+      "Positioned on the coveted northern tip of Gezira Island in Zamalek, this 220 m² penthouse offers unobstructed panoramic views of the Nile River from every principal room. Designed for discerning executives and diplomats, the residence pairs Corporate Modern architectural rigor with warm, tactile luxury.",
+      "The expansive open-plan reception features floor-to-ceiling acoustic glass, book-matched travertine marble flooring, and a private wrap-around terrace ideal for sunset entertaining. The chef's kitchen is outfitted with honed Calacatta marble countertops and integrated European appliances.",
+      "Residents benefit from 24/7 uniformed concierge service, private underground parking for two vehicles, high-speed fiber connectivity, and full Aqar Verified Title documentation.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt:
+      "360-degree panorama of the penthouse living and dining space with Nile River views",
+  },
+  {
+    id: 2,
+    reference: "AQ-2026-102",
+    title: "Spacious Garden Duplex",
+    city: "Cairo",
+    neighborhood: "5th Settlement",
+    location: "5th Settlement, New Cairo",
+    price: 26000,
+    status: "Available",
+    tour3d: false,
+    listedDaysAgo: 3,
+    bedrooms: 4,
+    baths: 3,
+    area: 280,
+    rating: 4.7,
+    reviewCount: 14,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuBFVnX_fsO6aG2Vv_W_zcvjjJd_eZhnj2r_m9uucTXO9N_0-Cukk7xe7UBNtDuhtglDJUnv2tNj7lbGJ_38O8qSdf-KYIcMJ9nlUFaG91JjZHgiAGNwAyeEaK1WbTQETWAGWEyMFtrnqYdqNHBEQBGzRhN8ZcIwAbiWM0Vlj5ts4ZfNhms7Pil1af1Ga3I0Ed2-KDcv1XPBmi8Q33zhHT6QXuysoZ1TZeVZxRVkxsk",
+    imageAlt:
+      "Modern geometric stone duplex villa in New Cairo with a private lush manicured garden, plunge pool and outdoor wooden deck",
+    specs: [
+      { icon: BedDouble, label: "4 Beds" },
+      { icon: Trees, label: "Garden" },
+      { icon: Ruler, label: "280 m²" },
+    ],
+    description: [
+      "Located in a quiet gated enclave in New Cairo's Fifth Settlement, this 280 m² garden duplex offers generous indoor-outdoor living with a private landscaped terrace.",
+      "Includes four bedrooms, a double-height reception, maid's quarters, and dedicated shaded parking.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Spacious Garden Duplex",
+  },
+  {
+    id: 3,
+    reference: "AQ-6210",
+    title: "Contemporary Furnished Flat",
+    city: "Cairo",
+    neighborhood: "Degla, Maadi",
+    location: "Degla, Maadi, Cairo",
+    price: 18500,
+    status: "Rented",
+    tour3d: false,
+    listedDaysAgo: 5,
+    bedrooms: 2,
+    baths: 2,
+    area: 140,
+    rating: 4.5,
+    reviewCount: 9,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuD4lK3A7SK0PtQqUzgApYw3YInc_J7pkv135MsZ-HktwzNaU5UDi0LMR0dIUdLWGbjefzRKQYUPINEFig-eE69m2_qXWjnxq1dlgtgC4o-IgCG1D8p_BpspxDnBzNkRDas0SacLVHaaPSjlWjV1YSXqJlLoO-DhlUsYwLbQJ0h1yXwoE-NZlPbSOhoS5SfgdlRAeoYvHHwxiNswIkPBkc-gMzCM6C-qrGzzl6-LAZs",
+    imageAlt:
+      "Tastefully designed scandinavian minimalist apartment in Degla Maadi Cairo with leafy tree views and warm oak parquet flooring",
+    specs: [
+      { icon: BedDouble, label: "2 Beds" },
+      { icon: Bath, label: "2 Baths" },
+      { icon: Ruler, label: "140 m²" },
+    ],
+    description: [
+      "A sunlit 140 m² Scandinavian-inspired residence in leafy Degla, Maadi, featuring warm oak parquet flooring and custom cabinetry.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Contemporary Furnished Flat",
+  },
+  {
+    id: 4,
+    reference: "AQ-4188",
+    title: "Boutique Compound Residence",
+    city: "Giza",
+    neighborhood: "Sheikh Zayed",
+    location: "Sheikh Zayed, Giza",
+    price: 22000,
+    status: "Available",
+    tour3d: false,
+    listedDaysAgo: 7,
+    bedrooms: 3,
+    baths: 2,
+    area: 185,
+    rating: 4.8,
+    reviewCount: 16,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuDRh2HjXbcEMBl_uxdK4V_tlQhxSFS6x85ki-BLHVJ1fqT1YPIWVDDB0oSCd5G-Ns24irtWyxvHB287vKo4Ff7eBihN5OfDQiQ_FgC6h7WWrbfXyeQPTuDvI-NWjwO1jjEyVxJ2NRcsM8kPix36RlIHbnHGVGXFjsXg5tHWkX4x3CNR3QmLAnJQHz8WfALC6-UxTci_IEA2JR1YveKf5z14wYc01RIaEmU8Lct8mm4",
+    imageAlt:
+      "High-end boutique residential compound apartment in Sheikh Zayed Giza with an expansive terrace facing landscaped water features",
+    specs: [
+      { icon: BedDouble, label: "3 Beds" },
+      { icon: Bath, label: "2 Baths" },
+      { icon: Ruler, label: "185 m²" },
+    ],
+    description: [
+      "Overlooking landscaped water features in Sheikh Zayed, this 185 m² residence blends resort calm with modern smart-home convenience.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Boutique Compound Residence",
+  },
+  {
+    id: 5,
+    reference: "AQ-5012",
+    title: "High-Ceiling Heritage Loft",
+    city: "Cairo",
+    neighborhood: "Downtown",
+    location: "Downtown, Cairo",
+    price: 16000,
+    status: "Available",
+    tour3d: false,
+    listedDaysAgo: 9,
+    bedrooms: 2,
+    baths: 2,
+    area: 160,
+    rating: 4.6,
+    reviewCount: 11,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuASz6fWTQQ2lYAC4MJdF1e7XfuHqdkXzIUmTm0EhvAgIe0Wg80hKe9GM3TjYcKDKDTU3XOTxIjWcW18ZPnzQhCgfyLSxMqqO5_NpDrAknKMboLATSjArMESIG0lg9Ytdz0Yk7XzfPwzglnu3uW1QUwHYCktk9OmDNrtHoAYpkXC_HmtIddlhJ5cZaVV1t38KZy3Dbm3cV_uMUmTFEZkSiREg95nIzbim5MtEQLXmcY",
+    imageAlt:
+      "Restored Parisian Belle Epoque style loft in Downtown Cairo with soaring ceilings, ornate crown molding and French doors",
+    specs: [
+      { icon: BedDouble, label: "2 Beds" },
+      { icon: Landmark, label: "Heritage" },
+      { icon: Ruler, label: "160 m²" },
+    ],
+    description: [
+      "Restored Belle Époque loft in Downtown Cairo featuring soaring 4-meter ceilings, original French doors, and contemporary climate control.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of High-Ceiling Heritage Loft",
+  },
+  {
+    id: 6,
+    reference: "AQ-5540",
+    title: "Gleem Waterfront Panoramic Flat",
+    city: "Alexandria",
+    neighborhood: "San Stefano",
+    location: "San Stefano, Alexandria",
+    price: 30000,
+    status: "Available",
+    tour3d: false,
+    listedDaysAgo: 11,
+    bedrooms: 3,
+    baths: 3,
+    area: 210,
+    rating: 4.4,
+    reviewCount: 8,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAiondrlMGQ_3KGZQKKYW3vLTITmYZs3UN6p__sEvpghLE5-FVEgwOIuAtsdYyxjtzXUUmtKWxeeyZ73VpUbrYkj8wB-DEYrzpGtWWeS_jOIoNZziXgXfoGPQVlbLDocZSoe94xjnsfK8buSKaeEgaQ7nZC7yPF_wmgfdFxyoQDAa_67Y-iG9tCJucrTi_Fm_hmazDlCzPeeEOYrMciTrtcuSNtRbRlSxvhq2C7l7c",
+    imageAlt:
+      "Direct seafront luxury flat in Alexandria Egypt along the Mediterranean Corniche with turquoise sea views and curved panorama windows",
+    specs: [
+      { icon: BedDouble, label: "3 Beds" },
+      { icon: Anchor, label: "Seafront" },
+      { icon: Ruler, label: "210 m²" },
+    ],
+    description: [
+      "Direct Mediterranean Corniche frontage with curved panoramic windows, three en-suite bedrooms, and private beach club access.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Gleem Waterfront Panoramic Flat",
+  },
+];
+
+export const similarPropertiesData = [
+  {
+    id: 101,
+    reference: "AQ-7319",
+    title: "Degla Garden Residence",
+    city: "Cairo",
+    neighborhood: "Maadi",
+    location: "Maadi, Cairo",
+    price: 32000,
+    status: "Available",
+    bedrooms: 3,
+    baths: 2,
+    area: 195,
+    rating: 4.7,
+    reviewCount: 12,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuDi9NsYhsTaq_MnZdnJw9EBqm3wqTUHoJK-4S4iAWtAo_5r3c2aL7WA7wfQQ7C3zOaABHe-wd5nkn9YcnU3i_LEK2kovhbhYK7VhNqi3_8o4dlewm3k0MMg_g_kl5CbJl84Qsro76BGrRQqAx73PdIzyh6qd__tQfj1v8MLizusv2Bmnj9rA5Fehcgk_bLu-hxm6jY_E_7LSYODvnDz8ukSiqDZLmbIB4ghlwM4f0o",
+    imageAlt:
+      "Bright modern apartment in Maadi Degla with green tree canopy views and warm parquet floors",
+    specs: [
+      { icon: BedDouble, label: "3 Beds" },
+      { icon: Ruler, label: "195 m²" },
+    ],
+    description: [
+      "Bright modern residence in Maadi Degla overlooking mature tree canopies with spacious entertaining areas.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Degla Garden Residence",
+  },
+  {
+    id: 102,
+    reference: "AQ-8051",
+    title: "Katameya Heights Duplex",
+    city: "Cairo",
+    neighborhood: "New Cairo",
+    location: "New Cairo, Cairo",
+    price: 45000,
+    status: "Available",
+    bedrooms: 4,
+    baths: 4,
+    area: 260,
+    rating: 4.9,
+    reviewCount: 18,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAfnt8Pp846ARturuQDmO5EBcZFObsKMha0oroeH_oN9Om4HFJpmzVa-w__QD4F7QFrARizW-sG_3OxUr253eq-K-LvX83FFdx9MSlRqukxWLaSK56yS6D5k9RYsTBeLlpLSKMPI3oLPtG2HOGbB1btSh4BEgbHgDDgyyLL2yx0IkMVx7ibYhW7uiUgEib9wtAwmPXJ72YTDJFpHJu8qyYZWcSmONwdfSxcf80VRs0",
+    imageAlt:
+      "Sleek duplex in New Cairo overlooking a landscaped golf course with a marble staircase",
+    specs: [
+      { icon: BedDouble, label: "4 Beds" },
+      { icon: Ruler, label: "260 m²" },
+    ],
+    description: [
+      "Golf-front luxury duplex in Katameya Heights with marble staircase, four bedrooms, and private pool terrace.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Katameya Heights Duplex",
+  },
+  {
+    id: 103,
+    reference: "AQ-9033",
+    title: "Gezira Club Corner Suite",
+    city: "Cairo",
+    neighborhood: "Zamalek",
+    location: "Zamalek, Cairo",
+    price: 35000,
+    status: "Rented",
+    bedrooms: 3,
+    baths: 2,
+    area: 205,
+    rating: 4.6,
+    reviewCount: 10,
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAGGuquWTz-trXb_l4eYhhorDMwEPtnhpiI0tW5VmSGe5f0M3nZr7GxtExW7FP1qgt2cfGla8FBskxD_S81h7yawSZw43KpwjjLDWI_yiJM3UNsMAFrsVEb_uROxvmCq6Te5npDjLeQJIFFReT4J4eN59BAAedv4WW-AI83LF5l8DFApTpS0xfypsSsS-rzqpNzlmsQDVFScNolQ8oY3CI4xebOm63Xf7bp-5jXpng",
+    imageAlt:
+      "Classic-modern Zamalek corner apartment with high ceilings and tall French windows",
+    specs: [
+      { icon: BedDouble, label: "3 Beds" },
+      { icon: Ruler, label: "205 m²" },
+    ],
+    description: [
+      "Corner suite steps from Gezira Sporting Club with tall French windows and classic-modern interior detailing.",
+    ],
+    reviews: defaultReviews,
+    galleryImages: defaultGallery,
+    tourPanorama: defaultPanorama,
+    tourPanoramaAlt: "360-degree panorama of Gezira Club Corner Suite",
+  },
+];
+
+export const inventoryPropertiesData = [
+  {
+    id: "AQ-9421",
+    title: "Modern Nile View Penthouse",
+    district: "Zamalek",
+    governorate: "Cairo Governorate",
+    rate: 38000,
+    beds: 3,
+    area: 220,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-8051",
+    title: "Katameya Heights Duplex",
+    district: "New Cairo",
+    governorate: "Cairo Governorate",
+    rate: 45000,
+    beds: 4,
+    area: 260,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-7319",
+    title: "Degla Garden Residence",
+    district: "Degla, Maadi",
+    governorate: "Cairo Governorate",
+    rate: 32000,
+    beds: 3,
+    area: 195,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-6210",
+    title: "Contemporary Furnished Flat",
+    district: "Degla, Maadi",
+    governorate: "Cairo Governorate",
+    rate: 18500,
+    beds: 2,
+    area: 140,
+    available: false,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-5540",
+    title: "Gleem Waterfront Panoramic Flat",
+    district: "San Stefano",
+    governorate: "Alexandria",
+    rate: 30000,
+    beds: 3,
+    area: 210,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-4188",
+    title: "Boutique Compound Residence",
+    district: "Sheikh Zayed",
+    governorate: "Giza",
+    rate: 22000,
+    beds: 3,
+    area: 185,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-3920",
+    title: "Mivida Twin Villa",
+    district: "5th Settlement",
+    governorate: "New Cairo",
+    rate: 95000,
+    beds: 4,
+    area: 310,
+    available: true,
+    image: "/images/property-placeholder.svg",
+  },
+  {
+    id: "AQ-2104",
+    title: "Corniche Seafront Flat",
+    district: "Gleem",
+    governorate: "Alexandria",
+    rate: 36000,
+    beds: 3,
+    area: 190,
+    available: false,
+    image: "/images/property-placeholder.svg",
+  },
+];
+
+export const allProperties = [...propertiesData, ...similarPropertiesData];
+
+export function findPropertyById(id) {
+  return allProperties.find(
+    (item) => String(item.id) === String(id) || item.reference === id,
+  );
+}

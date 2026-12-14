@@ -2,6 +2,7 @@ import { Bell, User, ChevronDown, Menu } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const NavLinks = [
   {
@@ -22,14 +23,20 @@ const ActiveNavStyles = "font-semibold text-primary";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
   return (
     <nav className="flex items-center justify-between px-8 h-20 border-b border-[#C4C6CE]">
       {/* Left Hand Side */}
       <section className="flex items-center gap-2 md:gap-10">
         {/* Bar Icon for Mobile View */}
-        <div className="lg:hidden block" onClick={() => setIsOpen(true)}>
+        <button
+          type="button"
+          aria-label="Open menu"
+          className="lg:hidden block"
+          onClick={() => setIsOpen(true)}
+        >
           <Menu size={20} />
-        </div>
+        </button>
 
         {/* Logo */}
         <img src="/Aqar-logo.png" alt="Aqar-logo-image" className="w-25" />
@@ -136,29 +143,53 @@ function Navbar() {
       {/* Right Hand Side */}
       <section className="flex items-center gap-4">
         <Bell />
-        <Link to={"/profile"}>
-          {/* User Profile Settings */}
-          <div className="flex items-center gap-2">
-            {/* User Icon */}
-            <div className="bg-tertiary p-2 rounded-full">
-              <User color="white" size={18} />
-            </div>
+        {isAuthenticated ? (
+          <div className="flex items-center gap-3">
+            <Link to="/profile">
+              <div className="flex items-center gap-2">
+                <div className="bg-tertiary p-2 rounded-full">
+                  <User color="white" size={18} />
+                </div>
 
-            {/* Username + Role */}
-            <div className="md:block hidden">
-              <h3 className="text-[16px] font-semibold text-primary ">
-                Pierre Bassem
-              </h3>
-              <span className="text-sm text-subText">Client</span>
-            </div>
+                <div className="md:block hidden">
+                  <h3 className="text-[16px] font-semibold text-primary">
+                    {user?.name || "Pierre Bassem"}
+                  </h3>
+                  <span className="text-sm text-subText capitalize">
+                    {user?.role || "Client"}
+                  </span>
+                </div>
 
-            <ChevronDown
-              className="hover:rotate-180"
-              color="#75777E"
-              size={18}
-            />
+                <ChevronDown
+                  className="hover:rotate-180"
+                  color="#75777E"
+                  size={18}
+                />
+              </div>
+            </Link>
+            <button
+              type="button"
+              onClick={logout}
+              className="text-xs font-semibold text-subText hover:text-red-600 transition-colors"
+            >
+              Logout
+            </button>
           </div>
-        </Link>
+        ) : (
+          <div className="flex items-center gap-3">
+            <Link
+              to="/auth"
+              className="px-3.5 py-2 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-tertiary transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link to="/profile" aria-label="Profile">
+              <div className="bg-tertiary p-2 rounded-full">
+                <User color="white" size={18} />
+              </div>
+            </Link>
+          </div>
+        )}
       </section>
     </nav>
   );

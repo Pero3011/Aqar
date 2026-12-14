@@ -1,19 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Anchor,
-  Bath,
-  BedDouble,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Heart,
-  Landmark,
   LayoutGrid,
   List,
-  Ruler,
-  Trees,
   X,
 } from "lucide-react";
 import {
@@ -21,127 +15,10 @@ import {
   StaggerContainer,
 } from "../../../components/shared/PageMotion";
 import PropCard from "./PropCard";
-
-// Static data for now. When a real API exists this array will be replaced.
-const properties = [
-  {
-    id: 1,
-    title: "Modern Nile View Penthouse",
-    location: "Zamalek, Cairo",
-    price: 38000,
-    status: "Available",
-    tour3d: true,
-    // Only this listing has a built-out details page for now. The card uses
-    // this path to become clickable without affecting the other results.
-    detailsPath: "",
-    listedDaysAgo: 1,
-    rating: 4.9,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAy0Gmh_BfNxTPIiuwb9ShCOQxWgRVy_sw1NRKIDj-U2zj9AVa8VVzdzNu92sMyfhqe3deoNMAtgBd_yS0z3zwEitloq6X45vG5Nyzu7lOVpMu-31QyesszxNIF4Za7CfYWMsuZfDPVVhTLZcxrP7WtkiSqilr3IohLbLWfa64DqlVaHCyhCvAiq7jwDRI7-dVbCmhLq3Mauann0DJiObZq8-dYRbKDlCWR-H93Tu0",
-    imageAlt:
-      "Expansive luxury penthouse living room in Zamalek Cairo with floor-to-ceiling glass windows offering a panoramic view of the Nile River at golden hour",
-    specs: [
-      { icon: BedDouble, label: "3 Beds" },
-      { icon: Bath, label: "2 Baths" },
-      { icon: Ruler, label: "220 m²" },
-    ],
-  },
-  {
-    id: 2,
-    title: "Spacious Garden Duplex",
-    location: "5th Settlement, New Cairo",
-    price: 26000,
-    status: "Available",
-    tour3d: false,
-    listedDaysAgo: 3,
-    rating: 4.7,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuBFVnX_fsO6aG2Vv_W_zcvjjJd_eZhnj2r_m9uucTXO9N_0-Cukk7xe7UBNtDuhtglDJUnv2tNj7lbGJ_38O8qSdf-KYIcMJ9nlUFaG91JjZHgiAGNwAyeEaK1WbTQETWAGWEyMFtrnqYdqNHBEQBGzRhN8ZcIwAbiWM0Vlj5ts4ZfNhms7Pil1af1Ga3I0Ed2-KDcv1XPBmi8Q33zhHT6QXuysoZ1TZeVZxRVkxsk",
-    imageAlt:
-      "Modern geometric stone duplex villa in New Cairo with a private lush manicured garden, plunge pool and outdoor wooden deck",
-    specs: [
-      { icon: BedDouble, label: "4 Beds" },
-      { icon: Trees, label: "Garden" },
-      { icon: Ruler, label: "280 m²" },
-    ],
-  },
-  {
-    id: 3,
-    title: "Contemporary Furnished Flat",
-    location: "Degla, Maadi, Cairo",
-    price: 18500,
-    status: "Rented",
-    tour3d: false,
-    listedDaysAgo: 5,
-    rating: 4.5,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuD4lK3A7SK0PtQqUzgApYw3YInc_J7pkv135MsZ-HktwzNaU5UDi0LMR0dIUdLWGbjefzRKQYUPINEFig-eE69m2_qXWjnxq1dlgtgC4o-IgCG1D8p_BpspxDnBzNkRDas0SacLVHaaPSjlWjV1YSXqJlLoO-DhlUsYwLbQJ0h1yXwoE-NZlPbSOhoS5SfgdlRAeoYvHHwxiNswIkPBkc-gMzCM6C-qrGzzl6-LAZs",
-    imageAlt:
-      "Tastefully designed scandinavian minimalist apartment in Degla Maadi Cairo with leafy tree views and warm oak parquet flooring",
-    specs: [
-      { icon: BedDouble, label: "2 Beds" },
-      { icon: Bath, label: "2 Baths" },
-      { icon: Ruler, label: "140 m²" },
-    ],
-  },
-  {
-    id: 4,
-    title: "Boutique Compound Residence",
-    location: "Sheikh Zayed, Giza",
-    price: 22000,
-    status: "Available",
-    tour3d: false,
-    listedDaysAgo: 7,
-    rating: 4.8,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuDRh2HjXbcEMBl_uxdK4V_tlQhxSFS6x85ki-BLHVJ1fqT1YPIWVDDB0oSCd5G-Ns24irtWyxvHB287vKo4Ff7eBihN5OfDQiQ_FgC6h7WWrbfXyeQPTuDvI-NWjwO1jjEyVxJ2NRcsM8kPix36RlIHbnHGVGXFjsXg5tHWkX4x3CNR3QmLAnJQHz8WfALC6-UxTci_IEA2JR1YveKf5z14wYc01RIaEmU8Lct8mm4",
-    imageAlt:
-      "High-end boutique residential compound apartment in Sheikh Zayed Giza with an expansive terrace facing landscaped water features",
-    specs: [
-      { icon: BedDouble, label: "3 Beds" },
-      { icon: Bath, label: "2 Baths" },
-      { icon: Ruler, label: "185 m²" },
-    ],
-  },
-  {
-    id: 5,
-    title: "High-Ceiling Heritage Loft",
-    location: "Downtown, Cairo",
-    price: 16000,
-    status: "Available",
-    tour3d: false,
-    listedDaysAgo: 9,
-    rating: 4.6,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuASz6fWTQQ2lYAC4MJdF1e7XfuHqdkXzIUmTm0EhvAgIe0Wg80hKe9GM3TjYcKDKDTU3XOTxIjWcW18ZPnzQhCgfyLSxMqqO5_NpDrAknKMboLATSjArMESIG0lg9Ytdz0Yk7XzfPwzglnu3uW1QUwHYCktk9OmDNrtHoAYpkXC_HmtIddlhJ5cZaVV1t38KZy3Dbm3cV_uMUmTFEZkSiREg95nIzbim5MtEQLXmcY",
-    imageAlt:
-      "Restored Parisian Belle Epoque style loft in Downtown Cairo with soaring ceilings, ornate crown molding and French doors",
-    specs: [
-      { icon: BedDouble, label: "2 Beds" },
-      { icon: Landmark, label: "Heritage" },
-      { icon: Ruler, label: "160 m²" },
-    ],
-  },
-  {
-    id: 6,
-    title: "Gleem Waterfront Panoramic Flat",
-    location: "San Stefano, Alexandria",
-    price: 30000,
-    status: "Available",
-    tour3d: false,
-    listedDaysAgo: 11,
-    rating: 4.4,
-    image:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAiondrlMGQ_3KGZQKKYW3vLTITmYZs3UN6p__sEvpghLE5-FVEgwOIuAtsdYyxjtzXUUmtKWxeeyZ73VpUbrYkj8wB-DEYrzpGtWWeS_jOIoNZziXgXfoGPQVlbLDocZSoe94xjnsfK8buSKaeEgaQ7nZC7yPF_wmgfdFxyoQDAa_67Y-iG9tCJucrTi_Fm_hmazDlCzPeeEOYrMciTrtcuSNtRbRlSxvhq2C7l7c",
-    imageAlt:
-      "Direct seafront luxury flat in Alexandria Egypt along the Mediterranean Corniche with turquoise sea views and curved panorama windows",
-    specs: [
-      { icon: BedDouble, label: "3 Beds" },
-      { icon: Anchor, label: "Seafront" },
-      { icon: Ruler, label: "210 m²" },
-    ],
-  },
-];
+import { useFetch } from "../../../hooks/useFetch";
+import { propertyService } from "../../../services/propertyService";
+import { ErrorState, LoadingState } from "../../../components/shared/DataState";
+import { useFavourites } from "../../../context/FavouritesContext";
 
 const initialFilters = [
   { id: "city", label: "City: Cairo" },
@@ -165,11 +42,18 @@ const selectClass =
 
 function MatchingResults() {
   // --- State ----------------------------------------------------------------
+  const {
+    data: fetchedProperties,
+    loading,
+    error,
+    retry,
+  } = useFetch(() => propertyService.getProperties(), []);
   const [filters, setFilters] = useState(initialFilters);
   const [sortBy, setSortBy] = useState("price-desc");
   const [view, setView] = useState("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const [favorites, setFavorites] = useState([1, 4]);
+  const { isFavourite, toggleFavourite: toggleSavedFavourite } =
+    useFavourites();
   const [toast, setToast] = useState(null);
 
   // Hide the toast automatically a few seconds after it appears.
@@ -184,6 +68,7 @@ function MatchingResults() {
 
   // --- Sorting --------------------------------------------------------------
   const sortedProperties = useMemo(() => {
+    const properties = fetchedProperties || [];
     // Copy first so we never mutate the original `properties` array.
     const sorted = [...properties];
 
@@ -202,7 +87,7 @@ function MatchingResults() {
     }
 
     return sorted.sort(compareProperties);
-  }, [sortBy]);
+  }, [fetchedProperties, sortBy]);
 
   // --- Event handlers -------------------------------------------------------
   const handleSortChange = (event) => {
@@ -220,16 +105,10 @@ function MatchingResults() {
   };
 
   const toggleFavorite = (id) => {
-    const isSaved = favorites.includes(id);
+    const isSaved = isFavourite(id);
 
-    // 1. Add or remove the property in the saved list.
-    setFavorites((current) => {
-      if (isSaved) {
-        return current.filter((favorite) => favorite !== id);
-      }
-
-      return [...current, id];
-    });
+    // 1. Add or remove the property in the shared saved list.
+    toggleSavedFavourite(id);
 
     // 2. Show a matching toast message.
     if (isSaved) {
@@ -301,11 +180,9 @@ function MatchingResults() {
 
   // Attach the current favorite state to a property before rendering it.
   const getCardProperty = (property) => {
-    const isFavorite = favorites.includes(property.id);
-
     return {
       ...property,
-      isFavorite,
+      isFavorite: isFavourite(property.id),
     };
   };
 
@@ -447,21 +324,25 @@ function MatchingResults() {
         </div>
 
         {/* Property cards */}
-        <StaggerContainer
-          key={`${view}-${sortBy}`}
-          stagger={0.06}
-          className={resultsGridClassName}
-        >
-          {sortedProperties.map((property) => (
-            <FadeInItem key={property.id} y={16} duration={0.4}>
-              <PropCard
-                property={getCardProperty(property)}
-                view={view}
-                onToggleFavorite={toggleFavorite}
-              />
-            </FadeInItem>
-          ))}
-        </StaggerContainer>
+        {loading && <LoadingState message="Loading properties..." />}
+        {error && <ErrorState message={error} onRetry={retry} />}
+        {!loading && !error && (
+          <StaggerContainer
+            key={`${view}-${sortBy}`}
+            stagger={0.06}
+            className={resultsGridClassName}
+          >
+            {sortedProperties.map((property) => (
+              <FadeInItem key={property.id} y={16} duration={0.4}>
+                <PropCard
+                  property={getCardProperty(property)}
+                  view={view}
+                  onToggleFavorite={toggleFavorite}
+                />
+              </FadeInItem>
+            ))}
+          </StaggerContainer>
+        )}
 
         {/* Pagination */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-white px-6 py-6 shadow-sm sm:flex-row">

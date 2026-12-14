@@ -1,19 +1,31 @@
+import { Link } from "react-router-dom";
+
 const footerSections = [
   {
     title: "Prime Regions",
-    links: ["Cairo Properties", "Giza Developments", "Alexandria Waterfront"],
+    links: [
+      { label: "Cairo Properties", to: "/" },
+      { label: "Giza Developments", to: "/" },
+      { label: "Alexandria Waterfront", to: "/" },
+    ],
   },
   {
     title: "Hotline & Support",
     links: [
-      "19000 (Toll-Free Egypt)",
-      "concierge@aqar.eg",
-      "Fifth Settlement, New Cairo",
+      { label: "19000 (Toll-Free Egypt)", href: "tel:19000" },
+      { label: "concierge@aqar.eg", href: "mailto:concierge@aqar.eg" },
+      // TODO: link to office locations page when implemented
+      { label: "Fifth Settlement, New Cairo" },
     ],
   },
   {
     title: "Security & Terms",
-    links: ["Verified Ownership", "Privacy Policy", "Terms of Brokerage"],
+    links: [
+      // TODO: link to verified ownership page when implemented
+      { label: "Verified Ownership" },
+      { label: "Privacy Policy", to: "/privacy" },
+      { label: "Terms of Brokerage", to: "/terms" },
+    ],
   },
 ];
 
@@ -33,21 +45,32 @@ function Footer() {
         </div>
 
         {/* Footer Sections */}
-        {footerSections.map((section, index) => (
-          <div key={index}>
+        {footerSections.map((section) => (
+          <div key={section.title}>
             <h3 className="text-lg font-bold text-primary mb-5">
               {section.title}
             </h3>
 
             <ul className="space-y-3">
-              {section.links.map((link, i) => (
-                <li key={i}>
-                  <a
-                    href="#"
-                    className="text-subText text-base hover:text-primary transition-colors"
-                  >
-                    {link}
-                  </a>
+              {section.links.map((item) => (
+                <li key={item.label}>
+                  {item.to ? (
+                    <Link
+                      to={item.to}
+                      className="text-subText text-base hover:text-primary transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : item.href ? (
+                    <a
+                      href={item.href}
+                      className="text-subText text-base hover:text-primary transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <span className="text-subText text-base">{item.label}</span>
+                  )}
                 </li>
               ))}
             </ul>
