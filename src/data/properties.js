@@ -47,8 +47,7 @@ const defaultReviews = [
   },
 ];
 
-const defaultPanorama =
-  "https://lh3.googleusercontent.com/aida-public/AB6AXuA1yw52A-BIqTulMON7FmXyXZaeDiZVMjKQkxYpYK_jKepfD5gCZINEuM13XigtIYLlCughiRYSIIWIW6Gopnio7h_utkatPivduV7ixKi7aNYpb-2cNCOIFlew7NCTS3YoSlJqoTcjuC28NcOBaC2p2_XZjLHbJ92g2qhSsX1J3TieGTY0Yeql98EsgauJAfoOJvBIpcewr2xqFsE9ZUrb-WDjfhGERQ1uwqQojw8";
+const defaultPanorama = "/images/panorama.jpg";
 
 export const propertiesData = [
   {

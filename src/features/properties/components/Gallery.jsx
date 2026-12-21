@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Camera,
   Maximize2,
@@ -9,36 +9,21 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-// Keep the tour inside sane limits so users cannot zoom into a blurry
-// image or drag the panorama completely out of view.
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 1.8;
-const MAX_PAN_PERCENT = 45;
-
-function clamp(value, min, max) {
-  if (value < min) {
-    return min;
-  }
-
-  if (value > max) {
-    return max;
-  }
-
-  return value;
-}
+// === PHOTO SPHERE VIEWER START: Imports ===
+import { Viewer } from "@photo-sphere-viewer/core";
+import "@photo-sphere-viewer/core/index.css";
+// === PHOTO SPHERE VIEWER END: Imports ===
 
 function Gallery({ images = [], panoramaImage = "", panoramaAlt = "" }) {
   // --- Gallery state --------------------------------------------------------
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  // --- 360 tour state -------------------------------------------------------
-  const [zoom, setZoom] = useState(1);
-  const [panPercent, setPanPercent] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, pan: 0 });
-  const [hasInteracted, setHasInteracted] = useState(false);
-
   const tourViewerRef = useRef(null);
+
+  // === PHOTO SPHERE VIEWER START: Refs ===
+  const psvContainerRef = useRef(null);
+  const psvInstanceRef = useRef(null);
+  // === PHOTO SPHERE VIEWER END: Refs ===
 
   const hasImages = images.length > 0;
 
@@ -56,97 +41,87 @@ function Gallery({ images = [], panoramaImage = "", panoramaAlt = "" }) {
     setActiveImageIndex(index);
   };
 
-  // --- 360 tour handlers ----------------------------------------------------
-  const markTourAsExplored = () => {
-    // The "drag to explore" hint should disappear after the first interaction,
-    // otherwise it sits on top of the panorama forever.
-    if (!hasInteracted) {
-      setHasInteracted(true);
-    }
-  };
-
-  const handleDragStart = (event) => {
-    // Only react to the primary (left) mouse button.
-    if (event.button !== 0) {
+  // === PHOTO SPHERE VIEWER START: Initialization & Lifecycle ===
+  useEffect(() => {
+    if (!psvContainerRef.current || !panoramaImage) {
+      psvInstanceRef.current = null;
       return;
     }
 
-    markTourAsExplored();
-    setIsDragging(true);
-    setDragStart({ x: event.clientX, pan: panPercent });
+    let cancelled = false;
+    let viewer = null;
 
-    // Pointer capture keeps the drag alive even if the cursor leaves the box.
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  };
+    // StrictMode runs effects twice in development. If the first Viewer starts
+    // loading the panorama before cleanup, its destroy() aborts the shared
+    // Three.js image request and the second Viewer never finishes loading.
+    // Waiting one tick lets the first cleanup cancel creation instead.
+    const creationTimer = setTimeout(() => {
+      if (cancelled || !psvContainerRef.current) {
+        return;
+      }
 
-  const handleDragMove = (event) => {
-    if (!isDragging) {
-      return;
-    }
+      viewer = new Viewer({
+        container: psvContainerRef.current,
+        panorama: panoramaImage,
+        caption: panoramaAlt || "",
+        navbar: false,
+        defaultZoomLvl: 50,
+        mousewheelCtrlKey: false,
+        // Prevents strict aspect-ratio errors if a test image isn't exact 2:1
+        panoData: (img) => ({
+          fullWidth: img.width,
+          fullHeight: Math.round(img.width / 2),
+          croppedWidth: img.width,
+          croppedHeight: img.height,
+          croppedX: 0,
+          croppedY: Math.round((img.width / 2 - img.height) / 2),
+        }),
+      });
 
-    const viewer = tourViewerRef.current;
+      psvInstanceRef.current = viewer;
+    }, 0);
 
-    if (!viewer) {
-      return;
-    }
+    return () => {
+      cancelled = true;
+      clearTimeout(creationTimer);
 
-    const viewerWidth = viewer.clientWidth || 1;
-    const distanceX = event.clientX - dragStart.x;
+      if (viewer) {
+        psvInstanceRef.current = null;
+        viewer.destroy();
+      }
+    };
+  }, [panoramaImage, panoramaAlt]);
+  // === PHOTO SPHERE VIEWER END: Initialization & Lifecycle ===
 
-    // Convert pixel movement into a percentage of the viewer width so the
-    // panning feels the same on desktop and mobile.
-    const panDelta = (distanceX / viewerWidth) * 100;
-    const nextPan = clamp(
-      dragStart.pan + panDelta,
-      -MAX_PAN_PERCENT,
-      MAX_PAN_PERCENT,
-    );
-
-    setPanPercent(nextPan);
-  };
-
-  const handleDragEnd = (event) => {
-    setIsDragging(false);
-
-    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
+  // === PHOTO SPHERE VIEWER START: Custom Control Handlers ===
   const handleZoomIn = () => {
-    markTourAsExplored();
+    const viewer = psvInstanceRef.current;
+    if (!viewer) return;
 
-    const nextZoom = clamp(
-      Number((zoom + 0.15).toFixed(2)),
-      MIN_ZOOM,
-      MAX_ZOOM,
-    );
-
-    setZoom(nextZoom);
+    const currentZoom = viewer.getZoomLevel();
+    viewer.zoom(Math.min(currentZoom + 20, 100));
   };
 
   const handleZoomOut = () => {
-    markTourAsExplored();
+    const viewer = psvInstanceRef.current;
+    if (!viewer) return;
 
-    const nextZoom = clamp(
-      Number((zoom - 0.15).toFixed(2)),
-      MIN_ZOOM,
-      MAX_ZOOM,
-    );
-
-    setZoom(nextZoom);
-
-    // When fully zoomed out there is nothing left to pan, so recenter.
-    if (nextZoom === MIN_ZOOM) {
-      setPanPercent(0);
-    }
+    const currentZoom = viewer.getZoomLevel();
+    viewer.zoom(Math.max(currentZoom - 20, 0));
   };
 
   const handleResetTour = () => {
-    markTourAsExplored();
-    setZoom(MIN_ZOOM);
-    setPanPercent(0);
+    const viewer = psvInstanceRef.current;
+    if (!viewer) return;
+
+    viewer.animate({
+      yaw: 0,
+      pitch: 0,
+      zoom: 50,
+      speed: "2rpm",
+    });
   };
+  // === PHOTO SPHERE VIEWER END: Custom Control Handlers ===
 
   const handleToggleFullscreen = () => {
     const viewer = tourViewerRef.current;
@@ -162,17 +137,8 @@ function Gallery({ images = [], panoramaImage = "", panoramaAlt = "" }) {
     }
   };
 
-  // The panorama is a CSS background so we can pan it by moving its position
-  // instead of loading a heavy 3D library.
-  const panoramaStyle = {
-    backgroundImage: panoramaImage ? `url("${panoramaImage}")` : undefined,
-    backgroundPosition: `${50 + panPercent}% center`,
-    transform: `scale(${zoom})`,
-  };
-
-  const tourViewerClassName = `relative mt-5 h-[320px] touch-none select-none overflow-hidden rounded-xl bg-slate-800 sm:h-[420px] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none ${
-    isDragging ? "cursor-grabbing" : "cursor-grab"
-  }`;
+  const tourViewerClassName =
+    "relative h-[320px] touch-none select-none overflow-hidden rounded-xl bg-slate-800 sm:h-[420px] [&:fullscreen]:h-screen [&:fullscreen]:rounded-none";
 
   return (
     <section aria-label="Property photos and virtual tour" className="w-full">
@@ -261,52 +227,40 @@ function Gallery({ images = [], panoramaImage = "", panoramaAlt = "" }) {
             </div>
           </div>
 
+          {/* Keep the instruction outside the canvas so it never covers photo pixels. */}
+          <div className="mt-4 mb-3 inline-flex items-center gap-2 text-xs font-medium text-slate-300">
+            <MoveHorizontal size={16} className="text-[#FFDEAB]" />
+            Drag to explore 360°
+          </div>
+
           {/* Interactive panorama viewer */}
           <div
             ref={tourViewerRef}
             role="application"
             aria-label="Interactive 360 degree virtual tour"
-            onPointerDown={handleDragStart}
-            onPointerMove={handleDragMove}
-            onPointerUp={handleDragEnd}
-            onPointerCancel={handleDragEnd}
             className={tourViewerClassName}
           >
+            {/* === PHOTO SPHERE VIEWER START: Canvas Mount Container === */}
             <div
-              role="img"
+              ref={psvContainerRef}
               aria-label={panoramaAlt || "360 degree panorama preview"}
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-150 ease-out"
-              style={panoramaStyle}
+              className="absolute inset-0 h-full w-full"
             />
+            {/* === PHOTO SPHERE VIEWER END: Canvas Mount Container === */}
 
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-linear-to-t from-primary/60 via-transparent to-primary/20"
+              className="pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-primary/60 via-transparent to-primary/20"
             />
 
             {!panoramaImage && (
-              <div className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm font-medium text-slate-300">
+              <div className="absolute inset-0 z-10 flex items-center justify-center px-6 text-center text-sm font-medium text-slate-300">
                 The 360° tour preview is not available for this property yet.
               </div>
             )}
 
-            {/* Centered drag hint */}
-            <div
-              className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-300"
-              style={{ opacity: hasInteracted ? 0 : 1 }}
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white shadow-xl backdrop-blur-md">
-                <MoveHorizontal size={18} className="text-[#FFDEAB]" />
-                Drag to explore 360°
-              </span>
-            </div>
-
-            {/* Floating controls. Stop pointer events here so pressing a
-                button does not also start a panorama drag. */}
-            <div
-              onPointerDown={(event) => event.stopPropagation()}
-              className="absolute bottom-3 right-3 flex items-center gap-1 rounded-lg border border-white/10 bg-slate-950/75 p-1 shadow-lg backdrop-blur-md"
-            >
+            {/* Floating controls */}
+            <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-lg border border-white/10 bg-slate-950/75 p-1 shadow-lg backdrop-blur-md">
               <button
                 type="button"
                 aria-label="Zoom in"
