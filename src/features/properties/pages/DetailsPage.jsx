@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+﻿import { Link, useParams } from "react-router-dom";
 import PathNav from "../components/PathNav";
 import Gallery from "../components/Gallery";
 import PropInfo from "../components/PropInfo";
@@ -46,7 +46,7 @@ function DetailsPage() {
         </span>
         <h1 className="text-3xl font-bold text-primary">Property Not Found</h1>
         <p className="text-sm text-subText">
-          {`We couldn't find a residence matching ID "${id}".`}
+          {"We couldn't find a residence matching ID \"" + id + "\"."}
         </p>
         <Link
           to="/"
@@ -83,7 +83,7 @@ function DetailsPage() {
 
           <FadeInItem>
             <ReviewsSection
-              reviews={property.reviews}
+              reviews={property.reviews || []}
               averageRating={property.rating}
               reviewCount={property.reviewCount}
             />
@@ -98,7 +98,7 @@ function DetailsPage() {
       </div>
 
       <FadeInItem>
-        <SimilarProps />
+        <SimilarProps propertyId={property.id} />
       </FadeInItem>
     </StaggerContainer>
   );

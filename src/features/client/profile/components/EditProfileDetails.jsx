@@ -1,6 +1,8 @@
 import { Save, Shield, UserRoundCog } from "lucide-react";
 import checkPasswordComplexity from "../../../../utils/passwordComplexity";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { profileService } from "../../../../services/profileService";
+import Modal from "../../../../components/shared/Modal";
 
 const egyptLocations = [
   {
@@ -115,7 +117,7 @@ const egyptLocations = [
 ];
 
 const inputStyles =
-  "w-full px-3.5 py-2.5 rounded-lg bg-neutral border border-gray-200 text-sm text-primary placeholder:text-gray-400 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition";
+  "w-full px-3.5 py-2.5 rounded-lg bg-neutral border border-gray-200 text-sm text-primary placeholder:text-gray-400 outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition disabled:opacity-60 disabled:cursor-not-allowed";
 
 const labelStyles = "block text-sm font-medium text-primary mb-1.5";
 
@@ -132,23 +134,138 @@ const initialFormState = {
   confirmPassword: "",
 };
 
-function EditProfileDetails() {
-  const [formData, setFormData] = useState(initialFormState);
+function buildFormState(profile) {
+  return {
+    ...initialFormState,
+    fullName: profile?.fullName || "",
+    email: profile?.email || "",
+    phone: profile?.phoneNumber || "",
+    location: profile?.location || "",
+    contactMethod: profile?.preferredContactMethod || "Email Only",
+  };
+}
+
+function EditProfileDetails({ profile, onSaved, onError }) {
+  const [formData, setFormData] = useState(() => buildFormState(profile));
+  const [formError, setFormError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [passwordModal, setPasswordModal] = useState(null);
   const strength = checkPasswordComplexity(formData.newPassword);
   const passwordsMismatch =
     formData.confirmPassword.length > 0 &&
     formData.newPassword !== formData.confirmPassword;
 
-  const handleChange = (field) => (e) => {
-    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+  useEffect(() => {
+    setFormData(buildFormState(profile));
+    setFormError("");
+  }, [profile]);
+
+  const clearPasswordFields = () => {
+    setFormData((prev) => ({
+      ...prev,
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    }));
   };
 
-  const handleSubmit = (e) => {
+  const handleChange = (field) => (e) => {
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    if (formError) setFormError("");
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSaving) return;
+
+    const fullName = formData.fullName.trim();
+    const email = formData.email.trim();
+    if (!fullName || !email) {
+      setFormError("Full name and email address are required.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormError("Please enter a valid email address.");
+      return;
+    }
+
+    const wantsPasswordChange = Boolean(
+      formData.currentPassword || formData.newPassword || formData.confirmPassword,
+    );
+
+    if (wantsPasswordChange) {
+      if (!formData.currentPassword || !formData.newPassword || !formData.confirmPassword) {
+        setFormError("Fill in current, new, and confirmation password to change your password.");
+        return;
+      }
+      if (formData.newPassword !== formData.confirmPassword) {
+        setFormError("New password and confirmation do not match.");
+        return;
+      }
+      if (
+        formData.newPassword.length < 8 ||
+        !/[A-Z]/.test(formData.newPassword) ||
+        !/[a-z]/.test(formData.newPassword) ||
+        !/[0-9]/.test(formData.newPassword)
+      ) {
+        setFormError("New password must be at least 8 characters and include uppercase, lowercase, and a number.");
+        return;
+      }
+    }
+
+    try {
+      setIsSaving(true);
+      setFormError("");
+      const updated = await profileService.updateProfile({
+        fullName,
+        email,
+        phoneNumber: formData.phone.trim() || null,
+        location: formData.location || null,
+        preferredContactMethod: formData.contactMethod,
+      });
+      onSaved?.(updated);
+
+      if (wantsPasswordChange) {
+        try {
+          await profileService.changePassword({
+            currentPassword: formData.currentPassword,
+            newPassword: formData.newPassword,
+            confirmPassword: formData.confirmPassword,
+          });
+          clearPasswordFields();
+          setPasswordModal({
+            type: "success",
+            title: "Password updated",
+            message: "Your password was changed successfully.",
+          });
+        } catch (err) {
+          setPasswordModal({
+            type: "error",
+            title: "Could not change password",
+            message: err?.message || "Something went wrong while changing your password.",
+          });
+        }
+      }
+    } catch (err) {
+      const message = err?.message || "Could not update your profile.";
+      setFormError(message);
+      onError?.(message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancel = () => {
-    setFormData(initialFormState);
+    setFormData(buildFormState(profile));
+    setFormError("");
+  };
+
+  const closePasswordModal = () => {
+    const wasSuccess = passwordModal?.type === "success";
+    setPasswordModal(null);
+    if (!wasSuccess) {
+      clearPasswordFields();
+    }
   };
 
   return (
@@ -179,6 +296,7 @@ function EditProfileDetails() {
             <input
               id="fullName"
               type="text"
+              required
               value={formData.fullName}
               onChange={handleChange("fullName")}
               placeholder="e.g. Karim Mansour"
@@ -193,6 +311,7 @@ function EditProfileDetails() {
             <input
               id="email"
               type="email"
+              required
               value={formData.email}
               onChange={handleChange("email")}
               placeholder="e.g. example@gmail.com"
@@ -280,6 +399,10 @@ function EditProfileDetails() {
             </div>
           </header>
 
+          <p className="text-xs text-subText">
+            Leave these fields blank to keep your current password.
+          </p>
+
           {/* Password Inputs */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -349,25 +472,53 @@ function EditProfileDetails() {
             </div>
           )}
 
+          {formError && (
+            <p role="alert" className="text-sm font-medium text-red-600">
+              {formError}
+            </p>
+          )}
+
           {/* Save + Cancel buttons */}
           <div className="flex flex-wrap justify-end items-center gap-3 pt-2">
             <button
               type="button"
+              disabled={isSaving}
               onClick={handleCancel}
-              className="px-5 py-2.5 text-sm font-medium text-subText border border-gray-200 rounded-lg hover:bg-neutral transition-colors"
+              className="px-5 py-2.5 text-sm font-medium text-subText border border-gray-200 rounded-lg hover:bg-neutral transition-colors disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-tertiary rounded-lg transition-colors"
+              disabled={isSaving}
+              className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-primary hover:bg-tertiary rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Save size={16} />
-              <span>Save Changes</span>
+              <span>{isSaving ? "Saving..." : "Save Changes"}</span>
             </button>
           </div>
         </div>
       </form>
+
+      <Modal
+        open={Boolean(passwordModal)}
+        title={passwordModal?.title || ""}
+        onClose={closePasswordModal}
+        maxWidth="max-w-md"
+      >
+        <p className={"text-sm " + (passwordModal?.type === "error" ? "text-red-700" : "text-subText")}>
+          {passwordModal?.message}
+        </p>
+        <div className="mt-5 flex justify-end">
+          <button
+            type="button"
+            onClick={closePasswordModal}
+            className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-tertiary"
+          >
+            OK
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

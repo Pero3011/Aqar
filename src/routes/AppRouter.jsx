@@ -3,6 +3,7 @@ import { Navigate, Routes, Route } from "react-router-dom";
 import NotFoundPage from "../components/shared/NotFoundPage";
 import InfoPlaceholderPage from "../components/shared/InfoPlaceholderPage";
 import PageLoader from "../components/shared/PageLoader";
+import ProtectedRoute from "../components/shared/ProtectedRoute";
 
 const ProfilePage = lazy(
   () => import("../features/client/profile/pages/ProfilePage"),
@@ -26,9 +27,30 @@ function AppRouter() {
         <Route path="/" element={<PropsPage />} />
         <Route path="/properties" element={<Navigate to="/" replace />} />
         <Route path="/properties/:id" element={<DetailsPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/myFavourites" element={<FavouritesPage />} />
-        <Route path="/myAppointments" element={<AppointmentsPage />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/myFavourites"
+          element={
+            <ProtectedRoute>
+              <FavouritesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/myAppointments"
+          element={
+            <ProtectedRoute>
+              <AppointmentsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/terms"
           element={

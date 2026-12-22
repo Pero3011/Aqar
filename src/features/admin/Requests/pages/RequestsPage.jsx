@@ -1,15 +1,72 @@
-import { Download } from "lucide-react";
 import { useState } from "react";
+import { Download } from "lucide-react";
 import RequestsKPICardGrid from "../components/RequestsKPICardGrid";
-import RequestsFilterBar from "../components/RequestsFilterBar";
+import RequestsFilterBar, {
+  defaultRequestFilters,
+} from "../components/RequestsFilterBar";
 import RequestsTable from "../components/RequestsTable";
 import {
   FadeInItem,
   StaggerContainer,
 } from "../../../../components/shared/PageMotion";
+import { useFetch } from "../../../../hooks/useFetch";
+import { requestService } from "../../../../services/requestService";
+import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
+import Modal from "../../../../components/shared/Modal";
 
 function RequestsPage() {
-  const [autoAssign, setAutoAssign] = useState(true);
+  const {
+    data,
+    setData,
+    loading,
+    error,
+    retry,
+  } = useFetch(() => requestService.getAdminRequests(), []);
+  const requests = data || [];
+
+  const [filters, setFilters] = useState(defaultRequestFilters);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+  const [actionError, setActionError] = useState("");
+
+  const handleRequestAction = (request, status) => {
+    setActionError("");
+    setPendingAction({ request, status });
+  };
+
+  const confirmAction = async () => {
+    if (!pendingAction) return;
+    const { request, status } = pendingAction;
+    try {
+      setBusyId(request.id);
+      setActionError("");
+      await requestService.updateRequestStatus(request.id, status);
+      const newLabel = status === "Confirmed" ? "Confirmed" : "Cancelled";
+      setData((prev) =>
+        (prev || []).map((item) =>
+          item.id === request.id ? { ...item, status: newLabel, rawStatus: status } : item,
+        ),
+      );
+      setPendingAction(null);
+    } catch (err) {
+      setActionError(err?.message || "Could not update the viewing request.");
+      setPendingAction(null);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDownloadReport = () => {
+    const blob = new Blob([JSON.stringify(requests, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "aqar-viewing-requests.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <StaggerContainer>
@@ -26,9 +83,8 @@ function RequestsPage() {
                 Viewing Requests &amp; Tour Dispatch
               </h1>
               <p className="text-sm text-subText mt-1 max-w-2xl">
-                Review, assign, and confirm client walkthrough appointments
-                across Cairo, Giza, and Alexandria properties with automated
-                concierge dispatching.
+                Review, confirm, and cancel client walkthrough appointments
+                across Cairo, Giza, and Alexandria properties.
               </p>
             </div>
 
@@ -36,53 +92,105 @@ function RequestsPage() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
-                className="inline-flex items-center gap-2 bg-white border border-gray-200 hover:bg-neutral text-xs font-semibold text-primary px-4 py-2.5 rounded-xl shadow-2xs transition-colors"
+                onClick={handleDownloadReport}
+                disabled={!requests.length}
+                className="inline-flex items-center gap-2 bg-white border border-gray-200 hover:bg-neutral text-xs font-semibold text-primary px-4 py-2.5 rounded-xl shadow-2xs transition-colors disabled:opacity-60"
               >
                 <Download size={15} />
                 <span>Export Schedule</span>
               </button>
-
-              <div className="inline-flex items-center gap-3 bg-white border border-gray-200 px-3.5 py-2 rounded-xl shadow-2xs">
-                <span className="text-xs font-semibold text-primary">
-                  Auto-Assign Concierge
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={autoAssign}
-                  aria-label="Toggle auto-assign concierge"
-                  onClick={() => setAutoAssign((prev) => !prev)}
-                  className={`relative w-10 h-5.5 rounded-full transition-colors p-0.5 ${
-                    autoAssign ? "bg-[#F4BE5D]" : "bg-gray-300"
-                  }`}
-                >
-                  <span
-                    className={`block w-4.5 h-4.5 rounded-full transition-transform ${
-                      autoAssign
-                        ? "translate-x-4.5 bg-primary"
-                        : "translate-x-0 bg-white"
-                    }`}
-                  />
-                </button>
-              </div>
             </div>
           </header>
         </FadeInItem>
 
-        {/* KPI Cards */}
-        <FadeInItem>
-          <RequestsKPICardGrid />
-        </FadeInItem>
+        {loading && <LoadingState message="Loading viewing requests..." />}
+        {error && <ErrorState message={error} onRetry={retry} />}
 
-        {/* Filter Bar */}
-        <FadeInItem>
-          <RequestsFilterBar />
-        </FadeInItem>
+        {!loading && !error && (
+          <>
+            {actionError && (
+              <p
+                role="alert"
+                className="px-4 py-3 text-sm font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl"
+              >
+                {actionError}
+              </p>
+            )}
 
-        {/* Requests Table */}
-        <FadeInItem>
-          <RequestsTable />
-        </FadeInItem>
+            {/* KPI Cards */}
+            <FadeInItem>
+              <RequestsKPICardGrid requests={requests} />
+            </FadeInItem>
+
+            {/* Filter Bar */}
+            <FadeInItem>
+              <RequestsFilterBar
+                requests={requests}
+                filters={filters}
+                onChange={setFilters}
+              />
+            </FadeInItem>
+
+            {/* Requests Table */}
+            <FadeInItem>
+              <RequestsTable
+                requests={requests}
+                filters={filters}
+                busyId={busyId}
+                onRequestAction={handleRequestAction}
+              />
+            </FadeInItem>
+          </>
+        )}
+
+        <Modal
+          open={Boolean(pendingAction)}
+          title={
+            pendingAction?.status === "Confirmed"
+              ? "Confirm Viewing Request"
+              : pendingAction?.request?.status === "Confirmed"
+                ? "Cancel Confirmed Viewing"
+                : "Reject Viewing Request"
+          }
+          onClose={() => setPendingAction(null)}
+        >
+          {pendingAction && (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-subText">
+                {pendingAction.status === "Confirmed"
+                  ? "Confirm this viewing slot? The client will see it as scheduled."
+                  : "Cancel this viewing? The time slot will be released for other clients."}
+              </p>
+              <div className="rounded-xl bg-neutral p-3 text-xs text-primary flex flex-col gap-1">
+                <span className="font-bold">{pendingAction.request.clientName}</span>
+                <span>{pendingAction.request.propertyTitle}</span>
+                <span>
+                  {pendingAction.request.date} · {pendingAction.request.time}
+                </span>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingAction(null)}
+                  className="px-4 py-2 rounded-lg bg-white border border-gray-200 text-xs font-bold text-primary hover:bg-neutral"
+                >
+                  Go Back
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmAction}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold text-white ${
+                    pendingAction.status === "Confirmed"
+                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      : "bg-rose-600 hover:bg-rose-700"
+                  }`}
+                >
+                  {pendingAction.status === "Confirmed" ? "Confirm" : "Cancel Request"}
+                </button>
+              </div>
+            </div>
+          )}
+        </Modal>
       </div>
     </StaggerContainer>
   );

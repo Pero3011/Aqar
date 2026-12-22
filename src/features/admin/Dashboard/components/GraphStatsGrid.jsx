@@ -3,13 +3,16 @@ import ViewingFunnel from "./ViewingFunnel";
 import RevenueTrend from "./RevenueTrend";
 import TerritorySpread from "./TerritorySpread";
 
-function GraphStatsGrid() {
+function GraphStatsGrid({ graphStats = {} }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-      <OccupancyMix />
-      <ViewingFunnel />
-      <RevenueTrend />
-      <TerritorySpread />
+      <OccupancyMix items={graphStats.occupancyMix} />
+      <ViewingFunnel stats={graphStats.viewingFunnel} />
+      <RevenueTrend revenueData={graphStats.revenueTrend} />
+      <TerritorySpread
+        territories={graphStats.territorySpread?.items}
+        highestDemandNote={graphStats.territorySpread?.highestDemandNote}
+      />
     </div>
   );
 }

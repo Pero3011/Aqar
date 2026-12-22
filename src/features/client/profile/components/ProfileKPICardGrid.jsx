@@ -2,42 +2,49 @@ import { FadeInItem, StaggerContainer } from "../../../../components/shared/Page
 import { BadgeCheck, Calendar, Circle, Heart, SquarePen, Star, TrendingUp } from "lucide-react";
 import ProfileKPICard from "./ProfileKPICard";
 
-const cards = [
-  {
-    title: "Favorite Properties",
-    value: 6,
-    description: "Prime Egyptian listings saved",
-    footer: "Zamalek, New Cairo",
-    icon: Heart,
-    footerIcon: TrendingUp,
-  },
-  {
-    title: "Viewing Appointments",
-    value: 8,
-    description: "Total scheduled viewings",
-    footer: "Since Nov 2023",
-    footerRight: "All recorded",
-    icon: Calendar,
-  },
-  {
-    title: "Confirmed Tours",
-    value: 5,
-    description: "Completed or locked in",
-    footer: "62.5% Attendance rate",
-    icon: BadgeCheck,
-    footerIcon: Circle,
-  },
-  {
-    title: "Reviews Written",
-    value: 3,
-    description: "Verified landlord evaluations",
-    footer: "5.0 Star average",
-    icon: SquarePen,
-    footerIcon: Star,
-  },
-];
+function ProfileKPICardGrid({ stats = {} }) {
+  const favorites = stats.favorites ?? 0;
+  const totalAppointments = stats.totalAppointments ?? 0;
+  const confirmedAppointments = stats.confirmedAppointments ?? 0;
+  const reviewsWritten = stats.reviewsWritten ?? 0;
 
-function ProfileKPICardGrid() {
+  const cards = [
+    {
+      title: "Favorite Properties",
+      value: favorites,
+      description: "Prime Egyptian listings saved",
+      footer: "Curated portfolio",
+      icon: Heart,
+      footerIcon: TrendingUp,
+    },
+    {
+      title: "Viewing Appointments",
+      value: totalAppointments,
+      description: "Total scheduled viewings",
+      footer: "Across all listings",
+      footerRight: "All recorded",
+      icon: Calendar,
+    },
+    {
+      title: "Confirmed Tours",
+      value: confirmedAppointments,
+      description: "Confirmed viewings",
+      footer: totalAppointments > 0
+        ? ((confirmedAppointments / totalAppointments) * 100).toFixed(1) + "% Confirmed rate"
+        : "No viewings yet",
+      icon: BadgeCheck,
+      footerIcon: Circle,
+    },
+    {
+      title: "Reviews Written",
+      value: reviewsWritten,
+      description: "Verified landlord evaluations",
+      footer: "No reviews API yet",
+      icon: SquarePen,
+      footerIcon: Star,
+    },
+  ];
+
   return (
     <StaggerContainer
       stagger={0.07}
@@ -45,15 +52,7 @@ function ProfileKPICardGrid() {
     >
       {cards.map((card) => (
         <FadeInItem key={card.title} y={14} duration={0.4}>
-          <ProfileKPICard
-            title={card.title}
-            icon={card.icon}
-            value={card.value}
-            description={card.description}
-            footer={card.footer}
-            footerIcon={card.footerIcon}
-            footerRight={card.footerRight}
-          />
+          <ProfileKPICard {...card} />
         </FadeInItem>
       ))}
     </StaggerContainer>

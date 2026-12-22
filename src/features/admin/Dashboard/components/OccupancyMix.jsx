@@ -1,21 +1,8 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
-import { useFetch } from "../../../../hooks/useFetch";
-import { dashboardService } from "../../../../services/dashboardService";
-import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
 
-function OccupancyMix() {
-  const {
-    data: occupancyData,
-    loading,
-    error,
-    retry,
-  } = useFetch(() => dashboardService.getOccupancyMix(), []);
-
-  if (loading) return <LoadingState message="Loading occupancy..." />;
-  if (error) return <ErrorState message={error} onRetry={retry} />;
-
-  const items = occupancyData || [];
-  const totalUnits = items.reduce((sum, item) => sum + item.value, 0);
+function OccupancyMix({ items = [] }) {
+  const list = items || [];
+  const totalUnits = list.reduce((sum, item) => sum + item.value, 0);
 
   return (
     <div className="flex flex-col justify-between gap-4 p-5 rounded-xl shadow-medium bg-white">
@@ -32,7 +19,7 @@ function OccupancyMix() {
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={items}
+              data={list}
               dataKey="value"
               nameKey="name"
               cx="50%"
@@ -43,7 +30,7 @@ function OccupancyMix() {
               endAngle={-270}
               stroke="none"
             >
-              {items.map((entry) => (
+              {list.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
@@ -59,7 +46,7 @@ function OccupancyMix() {
 
       {/* Bottom Legend */}
       <div className="flex flex-col gap-2.5">
-        {items.map((item) => (
+        {list.map((item) => (
           <div
             key={item.name}
             className="flex items-center justify-between gap-2 text-sm"

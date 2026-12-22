@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authService } from "../../../services/authService";
 import { useAuth } from "../../../context/AuthContext";
 
@@ -7,6 +7,7 @@ const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function SignIn({ onSwitchToSignUp }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +34,9 @@ function SignIn({ onSwitchToSignUp }) {
       setIsSubmitting(true);
       const { user } = await authService.login(email.trim(), password);
       login(user);
-      navigate(user.role === "admin" ? "/admin" : "/");
+      const from = location.state?.from?.pathname;
+      const fallback = user.role === "admin" ? "/admin" : "/";
+      navigate(from && user.role !== "admin" ? from : fallback, { replace: true });
     } catch (err) {
       setError(err.message || "Unable to sign in. Please try again.");
     } finally {

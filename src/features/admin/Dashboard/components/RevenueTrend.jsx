@@ -7,29 +7,19 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import { useFetch } from "../../../../hooks/useFetch";
-import { dashboardService } from "../../../../services/dashboardService";
-import { ErrorState, LoadingState } from "../../../../components/shared/DataState";
 
-function RevenueTrend() {
-  const {
-    data: revenueData,
-    loading,
-    error,
-    retry,
-  } = useFetch(() => dashboardService.getRevenueTrend(), []);
-
-  if (loading) return <LoadingState message="Loading revenue..." />;
-  if (error) return <ErrorState message={error} onRetry={retry} />;
-
-  const items = revenueData || [];
+function RevenueTrend({ revenueData = {} }) {
+  const items = revenueData.items || [];
+  const change = Number(revenueData.periodChangePercent ?? 0);
 
   return (
     <div className="flex flex-col justify-between gap-4 p-5 rounded-xl shadow-medium bg-white">
       {/* Card Header */}
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-bold text-primary">Revenue Trend</h2>
-        <span className="text-xs font-semibold text-subText">Last 6 Mos</span>
+        <span className="text-xs font-semibold text-subText">
+          {revenueData.periodLabel || "Last 6 Mos"}
+        </span>
       </div>
 
       {/* Recharts Bar Chart */}
@@ -50,9 +40,9 @@ function RevenueTrend() {
               formatter={(value) => [`EGP ${value}M`, "Revenue"]}
             />
             <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={36}>
-              {items.map((entry) => (
+              {items.map((entry, index) => (
                 <Cell
-                  key={entry.month}
+                  key={entry.month + "-" + index}
                   fill={entry.active ? "#6E4D00" : "#E5E7EB"}
                 />
               ))}
@@ -70,8 +60,12 @@ function RevenueTrend() {
 
       {/* Footer Summary */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-subText">Starting EGP 1.9M</span>
-        <span className="font-bold text-emerald-700">+29.7% H1 Total</span>
+        <span className="font-medium text-subText">
+          Starting EGP {(Number(revenueData.startingAmount ?? 0) / 1000000).toFixed(2)}M
+        </span>
+        <span className="font-bold text-emerald-700">
+          {change > 0 ? "+" : ""}{change.toFixed(1)}% {revenueData.periodSummaryLabel || "Total"}
+        </span>
       </div>
     </div>
   );

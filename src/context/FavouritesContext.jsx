@@ -1,43 +1,64 @@
-import { createContext, useContext, useState } from "react";
-
-const STORAGE_KEY = "aqar_favourites";
-const DEFAULT_FAVOURITES = [1, 2, 3, 4, 6, 101];
-
-function readStoredFavourites() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : DEFAULT_FAVOURITES;
-  } catch {
-    return DEFAULT_FAVOURITES;
-  }
-}
+﻿import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { favouriteService } from "../services/favouriteService";
+import { useAuth } from "./AuthContext";
 
 const FavouritesContext = createContext(null);
 
 export function FavouritesProvider({ children }) {
-  const [favourites, setFavourites] = useState(readStoredFavourites);
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [favourites, setFavourites] = useState([]); // property IDs
+  const [loading, setLoading] = useState(false);
 
-  const toggleFavourite = (id) => {
-    setFavourites((prev) => {
-      const exists = prev.some((item) => String(item) === String(id));
-      const next = exists
-        ? prev.filter((item) => String(item) !== String(id))
-        : [...prev, id];
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+  const refresh = useCallback(async () => {
+    if (!isAuthenticated) {
+      setFavourites([]);
+      return;
+    }
+    try {
+      setLoading(true);
+      const data = await favouriteService.getFavourites();
+      const ids = (data || []).map((f) => f.propertyId ?? f.PropertyId ?? f.id).filter(Boolean);
+      setFavourites(ids);
+    } catch {
+      // Keep current state on failure; UI can still work for toggles attempted later.
+      setFavourites((prev) => prev);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    refresh();
+  }, [authLoading, refresh]);
+
+  const isFavourite = (id) => favourites.some((item) => String(item) === String(id));
+
+  const toggleFavourite = async (id) => {
+    if (!isAuthenticated) {
+      return { ok: false, reason: "auth" };
+    }
+    const exists = isFavourite(id);
+    // optimistic update
+    setFavourites((prev) =>
+      exists ? prev.filter((item) => String(item) !== String(id)) : [...prev, id],
+    );
+    try {
+      if (exists) await favouriteService.removeFavourite(id);
+      else await favouriteService.addFavourite(id);
+      return { ok: true, saved: !exists };
+    } catch (err) {
+      // rollback
+      setFavourites((prev) =>
+        exists ? [...prev, id] : prev.filter((item) => String(item) !== String(id)),
+      );
+      return { ok: false, reason: "error", error: err };
+    }
   };
-
-  const isFavourite = (id) =>
-    favourites.some((item) => String(item) === String(id));
 
   return (
     <FavouritesContext.Provider
-      value={{ favourites, toggleFavourite, isFavourite }}
+      value={{ favourites, toggleFavourite, isFavourite, loading, refresh }}
     >
       {children}
     </FavouritesContext.Provider>

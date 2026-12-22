@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PropCard from "./PropCard";
 import { useFetch } from "../../../hooks/useFetch";
@@ -6,14 +6,14 @@ import { propertyService } from "../../../services/propertyService";
 import { ErrorState, LoadingState } from "../../../components/shared/DataState";
 import { useFavourites } from "../../../context/FavouritesContext";
 
-function SimilarProps() {
+function SimilarProps({ propertyId }) {
   const { isFavourite, toggleFavourite } = useFavourites();
   const {
     data: similarProperties,
     loading,
     error,
     retry,
-  } = useFetch(() => propertyService.getSimilarProperties(), []);
+  } = useFetch(() => propertyService.getSimilarProperties(propertyId), [propertyId]);
 
   const getCardProperty = (property) => ({
     ...property,

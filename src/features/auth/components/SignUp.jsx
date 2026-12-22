@@ -1,4 +1,4 @@
-import { Mail, User } from "lucide-react";
+﻿import { Mail, User } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import checkPasswordComplexity from "../../../utils/passwordComplexity";
@@ -56,7 +56,7 @@ function SignUp({ onSwitchToSignIn }) {
         password,
       });
       login(user);
-      navigate("/");
+      navigate(user.role === "admin" ? "/admin" : "/");
     } catch (err) {
       setError(err.message || "Unable to create account. Please try again.");
     } finally {
@@ -166,11 +166,11 @@ function SignUp({ onSwitchToSignIn }) {
           <div className="mt-2">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${strength.color}`}
-                style={{ width: `${(strength.score / 5) * 100}%` }}
+                className={"h-full rounded-full transition-all duration-300 " + strength.color}
+                style={{ width: ((strength.score / 5) * 100) + "%" }}
               />
             </div>
-            <span className={`text-[11px] font-bold ${strength.text}`}>
+            <span className={"text-[11px] font-bold " + strength.text}>
               {strength.label}
             </span>
           </div>

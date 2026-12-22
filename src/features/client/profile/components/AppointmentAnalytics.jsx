@@ -1,25 +1,25 @@
 import { Circle } from "lucide-react";
 import CustomPieChart from "./CustomPieChart";
 
-const appointmentData = [
-  {
-    name: "Confirmed / Attended",
-    value: 5,
-    color: "#065F46",
-  },
-  {
-    name: "Pending Confirmation",
-    value: 2,
-    color: "#D97706",
-  },
-  {
-    name: "Cancelled by Client",
-    value: 1,
-    color: "#DC2626",
-  },
-];
+function AppointmentAnalytics({ stats = {} }) {
+  const appointmentData = [
+    {
+      name: "Confirmed / Attended",
+      value: stats.confirmedAppointments ?? 0,
+      color: "#065F46",
+    },
+    {
+      name: "Pending Confirmation",
+      value: stats.pendingAppointments ?? 0,
+      color: "#D97706",
+    },
+    {
+      name: "Cancelled by Client",
+      value: stats.cancelledAppointments ?? 0,
+      color: "#DC2626",
+    },
+  ];
 
-function AppointmentAnalytics() {
   const total = appointmentData.reduce((sum, item) => sum + item.value, 0);
 
   return (

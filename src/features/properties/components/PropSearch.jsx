@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Building2, MapPin, Search } from "lucide-react";
 import {
   FadeInItem,
@@ -11,12 +11,10 @@ const propertyTypes = [
   "Waterfront Lofts",
 ];
 
-function PropSearch() {
-  // --- Search form state ----------------------------------------------------
+function PropSearch({ onSearch }) {
   const [destination, setDestination] = useState("Zamalek, Cairo");
   const [propertyType, setPropertyType] = useState(propertyTypes[0]);
 
-  // --- Event handlers -------------------------------------------------------
   const handleDestinationChange = (event) => {
     setDestination(event.target.value);
   };
@@ -27,21 +25,21 @@ function PropSearch() {
 
   const handleSearch = (event) => {
     event.preventDefault();
-    // Search handling will be wired up when the results data is available.
+    // Map the hero search to frontend filters (keyword/city hint). Backend is not queried with filters.
+    const text = destination.trim();
+    const parts = text.split(",").map((p) => p.trim()).filter(Boolean);
+    const cityGuess = parts.length > 1 ? parts[parts.length - 1] : "";
+    onSearch?.({
+      keyword: text,
+      city: cityGuess,
+      propertyType,
+    });
   };
 
   return (
     <section className="relative -mx-8 -mt-8 w-[calc(100%+4rem)] overflow-hidden bg-linear-to-br from-[#000615] via-primary to-[#001F42] px-6 py-12 text-white sm:-mx-6 sm:w-[calc(100%+3rem)] md:px-12 md:py-16 lg:-mx-8 lg:w-[calc(100%+4rem)]">
-      {/* Geometric arabesque watermark */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]"
-      >
-        <svg
-          viewBox="0 0 100 100"
-          className="h-250 w-250 fill-none stroke-current text-white"
-          strokeWidth="1.2"
-        >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]">
+        <svg viewBox="0 0 100 100" className="h-250 w-250 fill-none stroke-current text-white" strokeWidth="1.2">
           <path d="M50 0 L100 50 L50 100 L0 50 Z" />
           <path d="M50 15 L85 50 L50 85 L15 50 Z" />
           <circle cx="50" cy="50" r="35" />
@@ -50,11 +48,7 @@ function PropSearch() {
         </svg>
       </div>
 
-      {/* Soft radiant glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-1/4 top-1/4 h-96 w-96 rounded-full bg-[#FFDEAB]/10 blur-[100px]"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute right-1/4 top-1/4 h-96 w-96 rounded-full bg-[#FFDEAB]/10 blur-[100px]" />
       <StaggerContainer>
         <FadeInItem>
           <div className="relative z-10 mx-auto max-w-7xl">
@@ -67,41 +61,20 @@ function PropSearch() {
               </div>
 
               <h1 className="text-[32px] font-bold leading-10 tracking-tight md:text-[48px] md:leading-14">
-                Discover Exceptional{" "}
-                <span className="font-bold text-[#FFDEAB]">
-                  Living in Egypt
-                </span>
+                Discover Exceptional <span className="font-bold text-[#FFDEAB]">Living in Egypt</span>
               </h1>
 
               <p className="max-w-2xl text-base leading-6.5 text-slate-300 md:text-lg">
-                Curated luxury apartments, penthouses, and residences for rent
-                across Cairo, Giza, and Alexandria. Verified titles,
-                concierge-managed.
+                Curated luxury apartments, penthouses, and residences for rent across Cairo, Giza, and Alexandria. Verified titles, concierge-managed.
               </p>
             </div>
 
-            {/* Quick search overlay form */}
-            <form
-              onSubmit={handleSearch}
-              className="mt-8 flex max-w-4xl flex-col items-stretch gap-3 rounded-xl bg-white p-3 shadow-xl md:flex-row md:items-center"
-            >
+            <form onSubmit={handleSearch} className="mt-8 flex max-w-4xl flex-col items-stretch gap-3 rounded-xl bg-white p-3 shadow-xl md:flex-row md:items-center">
               <div className="flex w-full flex-1 items-center gap-2 rounded-lg bg-neutral px-3 py-2">
                 <MapPin size={24} className="shrink-0 text-secondary" />
                 <div className="flex w-full min-w-0 flex-col">
-                  <label
-                    htmlFor="destination"
-                    className="text-[10px] font-bold uppercase tracking-wider text-subText"
-                  >
-                    Destination
-                  </label>
-                  <input
-                    id="destination"
-                    type="text"
-                    value={destination}
-                    onChange={handleDestinationChange}
-                    placeholder="Zamalek, New Cairo, Maadi, Sheikh Zayed..."
-                    className="w-full truncate bg-transparent text-[16px] font-semibold text-primary outline-none placeholder:text-[#75777E]"
-                  />
+                  <label htmlFor="destination" className="text-[10px] font-bold uppercase tracking-wider text-subText">Destination</label>
+                  <input id="destination" type="text" value={destination} onChange={handleDestinationChange} placeholder="Zamalek, New Cairo, Maadi, Sheikh Zayed..." className="w-full truncate bg-transparent text-[16px] font-semibold text-primary outline-none placeholder:text-[#75777E]" />
                 </div>
               </div>
 
@@ -110,31 +83,16 @@ function PropSearch() {
               <div className="flex w-full flex-1 items-center gap-2 rounded-lg bg-neutral px-3 py-2">
                 <Building2 size={24} className="shrink-0 text-[#75777E]" />
                 <div className="flex w-full min-w-0 flex-col">
-                  <label
-                    htmlFor="property-type"
-                    className="text-[10px] font-bold uppercase tracking-wider text-subText"
-                  >
-                    Property Type
-                  </label>
-                  <select
-                    id="property-type"
-                    value={propertyType}
-                    onChange={handlePropertyTypeChange}
-                    className="w-full cursor-pointer bg-transparent text-[16px] font-semibold text-primary outline-none"
-                  >
+                  <label htmlFor="property-type" className="text-[10px] font-bold uppercase tracking-wider text-subText">Property Type</label>
+                  <select id="property-type" value={propertyType} onChange={handlePropertyTypeChange} className="w-full cursor-pointer bg-transparent text-[16px] font-semibold text-primary outline-none">
                     {propertyTypes.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
+                      <option key={type} value={type}>{type}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FFDEAB] px-6 py-3.5 text-[16px] font-semibold text-[#271900] shadow-md transition-colors hover:bg-[#F4BE5D]"
-              >
+              <button type="submit" className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#FFDEAB] px-6 py-3.5 text-[16px] font-semibold text-[#271900] shadow-md transition-colors hover:bg-[#F4BE5D]">
                 <Search size={20} />
                 <span>Find Homes</span>
               </button>

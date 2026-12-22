@@ -1,35 +1,42 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+﻿import { apiRequest } from "./apiClient";
+
+function mapAuthUser(data) {
+  if (!data) return null;
+  return {
+    id: data.userId ?? data.UserId ?? null,
+    name: data.fullName ?? data.FullName ?? "",
+    email: data.email ?? data.Email ?? "",
+    role: String(data.role ?? data.Role ?? "Client").toLowerCase(),
+  };
+}
 
 export const authService = {
-  async login(email, password) {
-    // Stubbed auth call using API_BASE_URL placeholder until backend is wired
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    if (!email || !password) {
-      throw new Error("Email and password are required.");
-    }
-    const isAdmin = email.toLowerCase().includes("admin");
-    return {
-      apiBaseUrl: API_BASE_URL,
-      user: {
-        name: isAdmin ? "Pierre Bassem" : "Karim Mansour",
-        email,
-        role: isAdmin ? "admin" : "client",
-      },
-    };
+  async register({ fullName, email, password }) {
+    const data = await apiRequest("/Auth/register", {
+      method: "POST",
+      body: { fullName, email, password },
+    });
+    return { user: mapAuthUser(data) };
   },
 
-  async register({ fullName, email, password }) {
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    if (!fullName || !email || !password) {
-      throw new Error("All fields are required.");
+  async login(email, password) {
+    const data = await apiRequest("/Auth/login", {
+      method: "POST",
+      body: { email, password },
+    });
+    return { user: mapAuthUser(data) };
+  },
+
+  async me() {
+    const data = await apiRequest("/Auth/me");
+    return { user: mapAuthUser(data) };
+  },
+
+  async logout() {
+    try {
+      await apiRequest("/Auth/logout", { method: "POST" });
+    } catch {
+      // Ignore network/logout errors; local state will still be cleared.
     }
-    return {
-      apiBaseUrl: API_BASE_URL,
-      user: {
-        name: fullName,
-        email,
-        role: "client",
-      },
-    };
   },
 };

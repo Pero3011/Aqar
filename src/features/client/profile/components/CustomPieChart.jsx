@@ -1,24 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 
-const defaultData = [
-  {
-    name: "Confirmed / Attended",
-    value: 5,
-    color: "#065F46",
-  },
-  {
-    name: "Pending Confirmation",
-    value: 2,
-    color: "#D97706",
-  },
-  {
-    name: "Cancelled by Client",
-    value: 1,
-    color: "#DC2626",
-  },
-];
-
-function CustomPieChart({ data = defaultData }) {
+function CustomPieChart({ data = [] }) {
   const total = data.reduce((sum, item) => sum + item.value, 0);
 
   return (

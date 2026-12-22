@@ -5,6 +5,20 @@ import { defineConfig } from "vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [tailwindcss(), react()],
+  server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:5051",
+        changeOrigin: true,
+        secure: false,
+      },
+      "/uploads": {
+        target: "http://localhost:5051",
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
   build: {
     rolldownOptions: {
       output: {

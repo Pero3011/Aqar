@@ -1,14 +1,16 @@
-import { initialFavouritesData } from "../data/favourites";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
-
-const delay = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms));
+﻿import { apiRequest } from "./apiClient";
 
 export const favouriteService = {
-  apiBaseUrl: API_BASE_URL,
-
   async getFavourites() {
-    await delay();
-    return initialFavouritesData;
+    const data = await apiRequest("/Favorites");
+    return Array.isArray(data) ? data : [];
+  },
+
+  async addFavourite(propertyId) {
+    await apiRequest("/Favorites/" + encodeURIComponent(propertyId), { method: "PUT" });
+  },
+
+  async removeFavourite(propertyId) {
+    await apiRequest("/Favorites/" + encodeURIComponent(propertyId), { method: "DELETE" });
   },
 };

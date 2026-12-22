@@ -1,43 +1,46 @@
-import { createContext, useContext, useState } from "react";
-
-const STORAGE_KEY = "aqar_auth_user";
-
-function readStoredUser() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
+﻿import { createContext, useContext, useEffect, useState } from "react";
+import { authService } from "../services/authService";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readStoredUser);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const { user: me } = await authService.me();
+        if (!cancelled) setUser(me);
+      } catch {
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const login = (nextUser) => {
     setUser(nextUser);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-    } catch {
-      // Ignore storage quota / privacy mode errors
-    }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await authService.logout();
     setUser(null);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
   };
 
   const value = {
     user,
     role: user?.role || null,
     isAuthenticated: Boolean(user),
+    loading,
     login,
     logout,
   };
