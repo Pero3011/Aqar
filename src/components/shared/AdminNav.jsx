@@ -1,4 +1,4 @@
-import { Search, Bell, ChevronDown, User, Menu } from "lucide-react";
+import { Search, ChevronDown, User, Menu } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import AdminSidebar from "./AdminSidebar";
@@ -65,13 +65,6 @@ function AdminNav() {
       </section>
 
       <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="p-1.5 rounded-lg hover:bg-bgLight transition-colors"
-        >
-          <Bell size={20} />
-        </button>
         <section>
           {/* TODO: link to admin profile page when implemented */}
           <div className="flex items-center gap-2">

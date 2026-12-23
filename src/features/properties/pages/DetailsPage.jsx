@@ -1,4 +1,4 @@
-﻿import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import PathNav from "../components/PathNav";
 import Gallery from "../components/Gallery";
 import PropInfo from "../components/PropInfo";
@@ -83,6 +83,7 @@ function DetailsPage() {
 
           <FadeInItem>
             <ReviewsSection
+              propertyId={property.id}
               reviews={property.reviews || []}
               averageRating={property.rating}
               reviewCount={property.reviewCount}

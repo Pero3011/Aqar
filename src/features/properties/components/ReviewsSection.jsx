@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Info, Star } from "lucide-react";
+import { reviewService } from "../../../services/reviewService";
 
 const starValues = [1, 2, 3, 4, 5];
 
@@ -27,13 +28,52 @@ function RatingStars({ rating }) {
   );
 }
 
-function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
+function ReviewsSection({
+  propertyId,
+  reviews: initialReviews = [],
+  averageRating: initialAverageRating = 0,
+  reviewCount: initialReviewCount = 0,
+}) {
+  // --- Loaded reviews state -------------------------------------------------
+  const [reviews, setReviews] = useState(initialReviews);
+  const [averageRating, setAverageRating] = useState(initialAverageRating);
+  const [reviewCount, setReviewCount] = useState(initialReviewCount);
+  const [loadingReviews, setLoadingReviews] = useState(Boolean(propertyId));
+
   // --- Write-a-review state -------------------------------------------------
   const [selectedRating, setSelectedRating] = useState(0);
   const [comment, setComment] = useState("");
   const [ratingError, setRatingError] = useState("");
   const [commentError, setCommentError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+
+  useEffect(() => {
+    if (!propertyId) return;
+
+    let cancelled = false;
+    setLoadingReviews(true);
+
+    reviewService
+      .getPropertyReviews(propertyId)
+      .then((data) => {
+        if (cancelled) return;
+        setReviews(data.reviews);
+        setAverageRating(data.averageRating);
+        setReviewCount(data.reviewCount);
+      })
+      .catch(() => {
+        // Keep initial props if fetching fails silently.
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingReviews(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [propertyId]);
 
   const handleRatingSelect = (value) => {
     setSelectedRating(value);
@@ -42,6 +82,10 @@ function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
     // message lingers and makes the form feel broken.
     if (ratingError) {
       setRatingError("");
+    }
+
+    if (submitError) {
+      setSubmitError("");
     }
 
     if (successMessage) {
@@ -56,15 +100,19 @@ function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
       setCommentError("");
     }
 
+    if (submitError) {
+      setSubmitError("");
+    }
+
     if (successMessage) {
       setSuccessMessage("");
     }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Validate both fields before showing success. Keeping the two errors in
+    // Validate both fields before submitting. Keeping the two errors in
     // separate variables lets us point at the exact field that needs attention.
     let nextRatingError = "";
     let nextCommentError = "";
@@ -83,20 +131,50 @@ function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
 
     setRatingError(nextRatingError);
     setCommentError(nextCommentError);
+    setSubmitError("");
 
     if (nextRatingError || nextCommentError) {
       setSuccessMessage("");
       return;
     }
 
-    setSuccessMessage(
-      "Thank you! Your review has been queued for verification.",
-    );
+    if (!propertyId) {
+      setSubmitError("Property information is unavailable.");
+      return;
+    }
 
-    // Reset the form but keep the confirmation visible so the user knows the
-    // submission went through.
-    setSelectedRating(0);
-    setComment("");
+    try {
+      setSubmitting(true);
+      const created = await reviewService.createReview(propertyId, {
+        rating: selectedRating,
+        comment: trimmedComment,
+      });
+
+      try {
+        const refreshed = await reviewService.getPropertyReviews(propertyId);
+        setReviews(refreshed.reviews);
+        setAverageRating(refreshed.averageRating);
+        setReviewCount(refreshed.reviewCount);
+      } catch {
+        if (created) {
+          setReviews((prev) => [created, ...prev]);
+          setReviewCount((prev) => prev + 1);
+        }
+      }
+
+      setSuccessMessage("Thank you! Your review has been published.");
+      setSelectedRating(0);
+      setComment("");
+    } catch (err) {
+      setSuccessMessage("");
+      setSubmitError(
+        err?.status === 401
+          ? "Please sign in to submit a review."
+          : err?.message || "Could not submit your review. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClassName =
@@ -121,34 +199,43 @@ function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
         <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FFF4DC] px-3 py-1.5">
           <Star size={18} className="text-secondary" fill="currentColor" />
           <span className="text-sm font-bold text-[#7D5700]">
-            {averageRating.toFixed(1)}
+            {Number(averageRating || 0).toFixed(1)}
           </span>
           <span className="text-xs font-semibold text-[#8A6A2F]">
-            ({reviewCount} reviews)
+            ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
           </span>
         </div>
       </div>
 
       {/* Review list */}
       <div className="mt-5 space-y-3">
-        {reviews.map((review) => (
-          <article key={review.id} className="rounded-xl bg-neutral p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-primary">
-                {review.author}
-              </h3>
-              <span className="text-xs text-subText">{review.date}</span>
-            </div>
+        {loadingReviews && reviews.length === 0 ? (
+          <p className="text-sm text-subText">Loading reviews...</p>
+        ) : reviews.length === 0 ? (
+          <p className="rounded-xl bg-neutral p-4 text-sm text-subText">
+            No reviews yet. Confirmed visitors can be the first to share their
+            experience.
+          </p>
+        ) : (
+          reviews.map((review) => (
+            <article key={review.id} className="rounded-xl bg-neutral p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-primary">
+                  {review.author}
+                </h3>
+                <span className="text-xs text-subText">{review.date}</span>
+              </div>
 
-            <div className="mt-1.5">
-              <RatingStars rating={review.rating} />
-            </div>
+              <div className="mt-1.5">
+                <RatingStars rating={review.rating} />
+              </div>
 
-            <p className="mt-2 text-sm leading-6 text-subText">
-              {review.text}
-            </p>
-          </article>
-        ))}
+              <p className="mt-2 text-sm leading-6 text-subText">
+                {review.text}
+              </p>
+            </article>
+          ))
+        )}
       </div>
 
       {/* Write-a-review box */}
@@ -228,10 +315,17 @@ function ReviewsSection({ reviews = [], averageRating = 0, reviewCount = 0 }) {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tertiary sm:w-auto"
+            disabled={submitting}
+            className="w-full rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tertiary disabled:opacity-60 sm:w-auto"
           >
-            Submit Review
+            {submitting ? "Submitting..." : "Submit Review"}
           </button>
+
+          {submitError && (
+            <p role="alert" className="text-xs font-semibold text-red-600">
+              {submitError}
+            </p>
+          )}
 
           {successMessage && (
             <p
