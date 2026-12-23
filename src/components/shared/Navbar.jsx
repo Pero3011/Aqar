@@ -166,12 +166,6 @@ function Navbar() {
                     {user?.role || "client"}
                   </span>
                 </div>
-
-                <ChevronDown
-                  className="hover:rotate-180"
-                  color="#75777E"
-                  size={18}
-                />
               </div>
             </Link>
             <button

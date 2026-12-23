@@ -1,10 +1,12 @@
 import { Search, ChevronDown, User, Menu } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import AdminSidebar from "./AdminSidebar";
 
 function AdminNav() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <nav className="px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shadow-small">
@@ -74,18 +76,14 @@ function AdminNav() {
             </div>
 
             {/* Username + Role */}
-            <div className="hidden md:block">
-              <h3 className="text-sm font-semibold text-primary leading-tight">
-                Pierre Bassem
+            <div className="md:block hidden">
+              <h3 className="text-[16px] font-semibold text-primary">
+                {user?.name || "Account"}
               </h3>
-              <span className="text-xs text-subText">Admin</span>
+              <span className="text-sm text-subText capitalize">
+                {user?.role || "Admin"}
+              </span>
             </div>
-
-            <ChevronDown
-              className="hidden sm:block transition-transform hover:rotate-180"
-              color="#75777E"
-              size={18}
-            />
           </div>
         </section>
       </div>
